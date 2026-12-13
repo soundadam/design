@@ -404,12 +404,12 @@
 	min-width: 0;
 }
 
+/* 一栏的小标题：和链接说明同一字号，靠字重分开。不用等宽字体，也不全大写，
+ * 中英文写法一致。 */
 .mega-panel__title {
 	color: var(--color-panel-muted);
-	font-family: var(--font-mono);
-	font-size: var(--text-2xs);
-	text-transform: uppercase;
-	letter-spacing: var(--tracking-wide);
+	font-size: var(--text-xs);
+	font-weight: var(--weight-strong);
 	margin: 0;
 }
 

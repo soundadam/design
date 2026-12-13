@@ -115,7 +115,7 @@
 
 	/* 字号阶。正文往上相邻两级至少差一成半，一眼分得出主次；一个页面上
 	 * 同时出现的字号不超过四级，别再往里加。 */
-	--text-2xs: 0.75rem; /* 12 —— 版权行、面板 kicker */
+	--text-2xs: 0.75rem; /* 12 —— 控制台与账号卡片里的辅助小字 */
 	--text-xs: 0.8125rem; /* 13 —— 图注、日期 */
 	--text-sm: 0.9375rem; /* 15 —— 控制台正文、页脚链接 */
 	--text-base: 1.0625rem; /* 17 —— 正文 */
@@ -165,7 +165,7 @@
 	--shadow-pop: 0 12px 32px -12px rgba(0, 0, 0, 0.25);
 
 	/* --- 动效。reduced-motion 下由使用方统一关掉 --- */
-	--transition-fast: 0.15s ease;
+	--transition-fast: 0.15s cubic-bezier(0.22, 1, 0.36, 1); /* 悬停、聚焦这类小变化：起步快，收尾缓 */
 	--transition-slide: 0.28s cubic-bezier(0.3, 0.7, 0.4, 1); /* 滑块换位，收尾略缓 */
 	--motion-rise: 0.32s cubic-bezier(0.2, 0.7, 0.3, 1); /* 内容进场：淡入并上移一点 */
 	--motion-stagger: 45ms; /* 同一页里相邻两块进场的间隔 */
@@ -200,7 +200,7 @@
 	--console-width: 44rem; /* 控制台单栏 */
 	--console-wide-width: 76rem; /* 仪表盘一类的宽页 */
 	--console-sidebar-width: 13rem; /* 控制台侧边栏 */
-	--measure: 44rem; /* 一行的字数上限 */
+	--measure: 40rem; /* 一行的字数上限：正文字号下约 63ch，中文约 37 字 */
 }
 
 /* 中文页面（<html lang="zh-CN">）。汉字占满整个字身：负字距会把字挤在
