@@ -19,13 +19,13 @@ WEB = REPO / "web"
 ARCHIVE = BRAND / "archive"
 TRACE = SRC / "wordmark-trace.svg"
 
-CANVAS_W = 1324
-CANVAS_H = 280
-GRID_MARGIN = 48
-WORDMARK_GAP = 64
-WORDMARK_FILL_LIGHT = "#050505"
+CANVAS_W = 1210
+CANVAS_H = 240
+GRID_MARGIN = 16
+WORDMARK_GAP = 44
+WORDMARK_FILL_LIGHT = "#1a1915"
 # The wordmark on a dark page; the hat keeps its blue gradient.
-WORDMARK_FILL_DARK = "#f0f2f4"
+WORDMARK_FILL_DARK = "#faf9f5"
 
 GRADIENT_STOPS = [
     (0, "#006fe8"),
@@ -198,21 +198,21 @@ def compact_on_blue_svg() -> str:
 
 
 def lockup_svg(wordmark: str, fill: str = WORDMARK_FILL_LIGHT) -> str:
-    """Compact hat + traced wordmark on a transparent canvas.
+    """Compact hat + Geist vector wordmark on a transparent canvas.
 
     Never the nine-cell next to type. Never compact-on-blue next to type.
     """
-    wordmark_x = GRID_MARGIN + 224 + WORDMARK_GAP
+    wordmark_x = GRID_MARGIN + 216 + WORDMARK_GAP
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{CANVAS_W}" height="{CANVAS_H}" viewBox="0 0 {CANVAS_W} {CANVAS_H}" role="img" aria-labelledby="title desc">
-  <title id="title">soundadam O&amp;M + acoustics logo</title>
-  <desc id="desc">soundadam wordmark with a compact Mexican-hat mark.</desc>
+  <title id="title">soundadam logo</title>
+  <desc id="desc">soundadam wordmark with a compact Mexican-hat wavelet mark.</desc>
   <defs>
     {gradient_def()}
   </defs>
-  <g transform="translate({GRID_MARGIN} 28)">
+  <g transform="translate({GRID_MARGIN} 8)">
     <path d="{hat_fill_d()}" fill="url(#soundadam-blue)"/>
   </g>
-  <g transform="translate({wordmark_x} 28)" fill="{fill}" fill-rule="evenodd">
+  <g transform="translate({wordmark_x} 8)" fill="{fill}">
       {wordmark}
   </g>
 </svg>
