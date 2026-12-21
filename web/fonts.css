@@ -1,13 +1,85 @@
 /* 字体文件与这个样式表放在同一目录，url() 相对本文件解析。
- * 许可证：OFL-IBMPlex.txt、OFL-NotoSansSC.txt、OFL-FiraCode.txt。
+ * 许可证：OFL-Inter.txt、OFL-SourceSerif4.txt、OFL-NotoSerifSC.txt、
+ * OFL-NotoSansSC.txt、OFL-JetBrainsMono.txt、OFL-IBMPlex.txt、OFL-FiraCode.txt。
  *
- * 正文用 IBM Plex Sans（tokens.css 的 --font-sans），由 fonts/plex.py 生成：
- * - Plex Sans Latin：西文与西文标点，约 30 KB。一个可变字体文件声明成
- *   400、600 两档，跟汉字的两档对齐。
- * - Plex Sans Han：GB 2312 一级的 3755 个常用字与中文标点，400、600 各一份，
- *   各约 0.7 MB。页面上出现汉字才下载，生僻字落到系统字体。
- * Noto Sans SC 的三份文件已不在 --font-sans 里，留到下一个大版本再删
- * （删文件是大版本）。 */
+ * 三套角色由 tokens.css 分派，西文与中文标点按 unicode-range 严格分流：
+ * - --font-sans：西文用 Inter Latin（400–600 可变子集，约 68 KB），中文苹果设备
+ *   优先走本机苹方，其余平台走 Noto Sans SC Han。
+ * - --font-editorial：西文用 Source Serif 4 Latin（400–600 可变子集，约 126 KB），
+ *   中文用 Noto Serif SC Han（覆盖 GB 2312 一二级全部 6763 字与中文标点，切成三份，
+ *   每份低于 ConfigMap 1 MiB 上限）。
+ * - --font-mono：西文用 JetBrains Mono Latin（400–600 可变子集，约 30 KB）。
+ * 旧版 Plex Sans 与 Fira Code 的 @font-face 保留至下一个大版本再删。 */
+
+@font-face {
+	font-family: "Inter Latin";
+	font-style: normal;
+	font-weight: 400 600;
+	font-display: swap;
+	src: url("inter-latin.woff2") format("woff2");
+	unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+2000-2013, U+2015-2017,
+		U+201A-201B, U+201E-2025, U+2027-206F, U+20AC, U+2122, U+2190, U+2192,
+		U+2197-2198, U+2212, U+2223, U+2248, U+2264-2265;
+}
+
+@font-face {
+	font-family: "Source Serif 4 Latin";
+	font-style: normal;
+	font-weight: 400 600;
+	font-display: swap;
+	src: url("source-serif-4-latin.woff2") format("woff2");
+	unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+2000-2013, U+2015-2017,
+		U+201A-201B, U+201E-2025, U+2027-206F, U+20AC, U+2122, U+2190, U+2192,
+		U+2197-2198, U+2212, U+2223, U+2248, U+2264-2265;
+}
+
+@font-face {
+	font-family: "JetBrains Mono Latin";
+	font-style: normal;
+	font-weight: 400 600;
+	font-display: swap;
+	src: url("jetbrains-mono-latin.woff2") format("woff2");
+	unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+2000-2013, U+2015-2017,
+		U+201A-201B, U+201E-2025, U+2027-206F, U+20AC, U+2122, U+2190, U+2192,
+		U+2197-2198, U+2212, U+2223, U+2248, U+2264-2265;
+}
+
+@font-face {
+	font-family: "Noto Serif SC Han";
+	font-style: normal;
+	font-weight: 400 600;
+	font-display: swap;
+	src: url("noto-serif-sc-han-1.woff2") format("woff2");
+	unicode-range: U+00B7, U+2014, U+2018-2019, U+201C-201D, U+2026, U+3000-303F,
+		U+FF00-FFEF, U+4E00-5DFF;
+}
+
+@font-face {
+	font-family: "Noto Serif SC Han";
+	font-style: normal;
+	font-weight: 400 600;
+	font-display: swap;
+	src: url("noto-serif-sc-han-2.woff2") format("woff2");
+	unicode-range: U+5E00-70FF;
+}
+
+@font-face {
+	font-family: "Noto Serif SC Han";
+	font-style: normal;
+	font-weight: 400 600;
+	font-display: swap;
+	src: url("noto-serif-sc-han-3.woff2") format("woff2");
+	unicode-range: U+7100-85FF;
+}
+
+@font-face {
+	font-family: "Noto Serif SC Han";
+	font-style: normal;
+	font-weight: 400 600;
+	font-display: swap;
+	src: url("noto-serif-sc-han-4.woff2") format("woff2");
+	unicode-range: U+8600-9FFF;
+}
 
 @font-face {
 	font-family: "Plex Sans Latin";

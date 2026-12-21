@@ -95,30 +95,31 @@
 	--space-70: clamp(56px, 9vw, 104px); /* 栏目段落之间的呼吸 */
 
 	/* --- 排版 ---
-	 * 中英文都用 IBM Plex Sans：西文与汉字是同一套设计，混排时字面大小、
-	 * 笔画粗细对得上。两个家族都由 fonts.css 下发，名字只指下发的文件——
-	 * 本机装的 Plex 不点，免得它的西文引号顶掉中文全角引号。下发的汉字只有
-	 * GB 2312 一级字，其余的落到系统：苹果用苹方，Linux 用 Noto。微软雅黑
-	 * 不进栈：Linux 上 fontconfig 会把这个名字映射成文泉驿。 */
-	--font-sans: "Plex Sans Latin", "Plex Sans Han", "PingFang SC",
-		"Noto Sans CJK SC", "Noto Sans SC", "Hiragino Sans GB", system-ui,
+	 * 界面与正文（--font-sans）：西文用 Inter，中文苹果设备优先用苹方，其余设备用
+	 * 下发的 Noto Sans SC Han（或本机思源黑体），舒展清爽、不带工业方角。
+	 * 刊物与标题（--font-editorial）：西文用 Source Serif 4，中文用下发的思源宋体
+	 * Noto Serif SC Han（覆盖 GB 2312 一二级全部 6763 字），宋黑分明。
+	 * 等宽代码（--font-mono）：西文用 JetBrains Mono，混排汉字落回无衬线黑体。 */
+	--font-sans: "Inter Latin", "PingFang SC", "Noto Sans CJK SC",
+		"Noto Sans SC", "Noto Sans SC Han", "Hiragino Sans GB", system-ui,
 		-apple-system, "Segoe UI", sans-serif;
-	/* 等宽标签里的汉字（kicker、命令旁的说明）用 Plex 的汉字，不落到系统黑体。 */
-	--font-mono: "Fira Code", "Plex Sans Han", ui-monospace, SFMono-Regular, Menlo,
-		Consolas, monospace;
-	--font-editorial: Georgia, "Noto Serif CJK SC", "Songti SC", STSong, serif;
+	--font-mono: "JetBrains Mono Latin", "PingFang SC", "Noto Sans CJK SC",
+		"Noto Sans SC Han", ui-monospace, SFMono-Regular, Menlo, Consolas,
+		monospace;
+	--font-editorial: "Source Serif 4 Latin", "Noto Serif SC Han",
+		"Noto Serif CJK SC", "Songti SC", STSong, Georgia, serif;
 
-	/* 字重只有两档，下发的文件也只有这两档：500 落到 400、700 落到 600，
-	 * 中英文落到同一档。层级靠字号与颜色，不靠再加一档字重。 */
+	/* 字重只有两档，下发的文件也对齐 400–600：500 落到 400、700 落到 600，
+	 * 中英文落到同一档。层级靠字号、宋黑对比与颜色，不靠再加一档字重。 */
 	--weight-regular: 400;
 	--weight-strong: 600;
 
-	/* 字号阶。正文往上相邻两级至少差一成半，一眼分得出主次；一个页面上
-	 * 同时出现的字号不超过四级，别再往里加。 */
-	--text-2xs: 0.75rem; /* 12 —— 控制台与账号卡片里的辅助小字 */
-	--text-xs: 0.8125rem; /* 13 —— 图注、日期 */
-	--text-sm: 0.9375rem; /* 15 —— 控制台正文、页脚链接 */
-	--text-base: 1.0625rem; /* 17 —— 正文 */
+	/* 字号阶。辅助小字从 13px 起步，不再出现 12px 眯眼小字；正文 17.5px 兼顾
+	 * 中英混排呼吸感。一个页面上同时出现的字号不超过四级，别再往里加。 */
+	--text-2xs: 0.8125rem; /* 13 —— 辅助徽章、面板小标签 */
+	--text-xs: 0.875rem; /* 14 —— 目录、图注、日期 */
+	--text-sm: 0.9375rem; /* 15 —— 表格、控制台正文、页脚链接 */
+	--text-base: 1.09375rem; /* 17.5 —— 正文 */
 	--text-md: 1.25rem; /* 20 —— 卡片标题、导航 */
 	--text-lg: 1.5rem; /* 24 —— 引导句 */
 
@@ -200,19 +201,18 @@
 	--console-width: 44rem; /* 控制台单栏 */
 	--console-wide-width: 76rem; /* 仪表盘一类的宽页 */
 	--console-sidebar-width: 13rem; /* 控制台侧边栏 */
-	--measure: 40rem; /* 一行的字数上限：正文字号下约 63ch，中文约 37 字 */
+	--measure: 43rem; /* 一行的字数上限：正文字号下约 66ch，中文约 38 字 */
 }
 
 /* 中文页面（<html lang="zh-CN">）。汉字占满整个字身：负字距会把字挤在
- * 一起，1.02 的行高会让上下两行几乎相碰。中文没有斜体，刊物式的第二种
- * 字体换成同一套无衬线，靠颜色区分；页面把那一行的 font-style 也设回 normal。 */
+ * 一起，1.02 的行高会让上下两行几乎相碰。刊物层直接启用思源宋体（Noto Serif SC Han），
+ * 中文没有斜体，用到 --font-editorial 的地方将 font-style 保持 normal。 */
 :lang(zh) {
 	--tracking-display: 0;
 	--tracking-tight: 0;
 	--tracking-wide: 0.04em;
 	--leading-display: 1.2;
 	--leading-tight: 1.25;
-	--font-editorial: var(--font-sans);
 }
 
 /* 暗色。只覆盖颜色与阴影；名字必须是上面已经声明的 token。

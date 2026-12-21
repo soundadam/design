@@ -1,4 +1,4 @@
-.PHONY: check test brand artifact fonts fonts-plex
+.PHONY: check test brand artifact fonts fonts-plex fonts-editorial
 
 # The local gate; CI runs the same target.
 check: test artifact
@@ -28,3 +28,9 @@ fonts:
 # @ibm/plex-sans-sc), then copy the printed unicode-range lines into web/fonts.css.
 fonts-plex:
 	uv run fonts/plex.py "$(LATIN)" "$(SC)"
+
+# Recuts web/{inter,source-serif-4,jetbrains-mono}-latin.woff2 and
+# web/noto-serif-sc-han-{1,2,3}.woff2 from a directory holding InterVariable.ttf,
+# SourceSerif4Variable.ttf, JetBrainsMonoVariable.ttf, and NotoSerifSCVariable.ttf.
+fonts-editorial:
+	uv run fonts/editorial.py "$(DIR)"

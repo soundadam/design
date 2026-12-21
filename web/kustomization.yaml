@@ -22,9 +22,16 @@ configMapGenerator:
       - app.css
       - noto-sans-sc-latin.woff2
       - plex-sans-latin.woff2
+      - inter-latin.woff2
+      - source-serif-4-latin.woff2
+      - jetbrains-mono-latin.woff2
       - fira-code-variable.woff2
       - OFL-NotoSansSC.txt
+      - OFL-NotoSerifSC.txt
       - OFL-IBMPlex.txt
+      - OFL-Inter.txt
+      - OFL-SourceSerif4.txt
+      - OFL-JetBrainsMono.txt
       - OFL-FiraCode.txt
       - waveform.svg
       - waveform-dark.svg
@@ -57,3 +64,15 @@ configMapGenerator:
   - name: design-plex-600
     files:
       - plex-sans-han-600.woff2
+  - name: design-serif-1
+    files:
+      - noto-serif-sc-han-1.woff2
+  - name: design-serif-2
+    files:
+      - noto-serif-sc-han-2.woff2
+  - name: design-serif-3
+    files:
+      - noto-serif-sc-han-3.woff2
+  - name: design-serif-4
+    files:
+      - noto-serif-sc-han-4.woff2
