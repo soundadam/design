@@ -86,12 +86,8 @@ def main(source: str) -> None:
     han = level_one()
     first = PUNCT + [c for c in han if c < SPLIT]
     second = [c for c in han if c >= SPLIT]
-    cut(TTFont(source), LATIN, "latin")
     cut(weights(source, 400, 700), first, "han-1")
     cut(weights(source, 400, 700), second, "han-2")
-    # unicode-range names what a file could hold, so ranges cover whole blocks
-    # rather than listing each character.
-    print("latin:", ranges(LATIN))
     print("han-1:", ranges(PUNCT) + f", U+4E00-{SPLIT - 1:04X}")
     print("han-2:", f"U+{SPLIT:04X}-9FFF")
 

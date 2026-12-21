@@ -174,13 +174,14 @@
 
 	/* --- 页头与控件 --- */
 	--control-height: 44px;
+	--header-cta-height: 34px;
 	/* 分段控件的段数与选中的序号（从 0 起），由 .segmented 按自己的子元素改写。 */
 	--segment-count: 2;
 	--segment-index: 0;
-	--header-height: 80px;
-	--header-height-mobile: 64px;
-	--logo-height: 36px;
-	--logo-height-mobile: 30px;
+	--header-height: 64px;
+	--header-height-mobile: 56px;
+	--logo-height: 32px;
+	--logo-height-mobile: 28px;
 	--menu-icon-width: 22px;
 	--menu-icon-height: 16px;
 	--menu-icon-offset: 7px;

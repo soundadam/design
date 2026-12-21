@@ -1,14 +1,12 @@
 # The cluster form of this directory: ConfigMap `design` holding every
-# served file under its own name, except the four Han font files, which get a
-# ConfigMap each because a ConfigMap holds at most 1 MiB. Pods mount the
-# five into one directory (a projected volume). A release pushes web/ as an OCI artifact
+# served file under its own name, except the six Han font files, which get a
+# ConfigMap each because a ConfigMap holds at most 1 MiB. Pods mount them
+# into one directory (a projected volume). A release pushes web/ as an OCI artifact
 # (.github/workflows/release.yml); Flux applies it into the namespace that
 # serves the files. Binary files land in binaryData.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 generatorOptions:
-  # Pods mount the ConfigMap by name, so the name stays stable and a
-  # release updates the mounted files in place.
   disableNameSuffixHash: true
   labels:
     app.kubernetes.io/name: design
@@ -20,23 +18,18 @@ configMapGenerator:
       - header.css
       - console.css
       - app.css
-      - noto-sans-sc-latin.woff2
-      - plex-sans-latin.woff2
       - inter-latin.woff2
       - geist-sans-en.woff2
       - geist-mono-en.woff2
       - source-serif-4-latin.woff2
       - jetbrains-mono-latin.woff2
-      - fira-code-variable.woff2
       - OFL-NotoSansSC.txt
       - OFL-NotoSerifSC.txt
-      - OFL-IBMPlex.txt
       - OFL-Inter.txt
       - OFL-Geist.txt
       - OFL-GeistMono.txt
       - OFL-SourceSerif4.txt
       - OFL-JetBrainsMono.txt
-      - OFL-FiraCode.txt
       - waveform.svg
       - waveform-dark.svg
       - mark.svg
@@ -62,12 +55,6 @@ configMapGenerator:
   - name: design-han-2
     files:
       - noto-sans-sc-han-2.woff2
-  - name: design-plex-400
-    files:
-      - plex-sans-han-400.woff2
-  - name: design-plex-600
-    files:
-      - plex-sans-han-600.woff2
   - name: design-serif-1
     files:
       - noto-serif-sc-han-1.woff2
