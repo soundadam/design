@@ -23,6 +23,8 @@ configMapGenerator:
       - noto-sans-sc-latin.woff2
       - plex-sans-latin.woff2
       - inter-latin.woff2
+      - geist-sans-en.woff2
+      - geist-mono-en.woff2
       - source-serif-4-latin.woff2
       - jetbrains-mono-latin.woff2
       - fira-code-variable.woff2
@@ -30,6 +32,8 @@ configMapGenerator:
       - OFL-NotoSerifSC.txt
       - OFL-IBMPlex.txt
       - OFL-Inter.txt
+      - OFL-Geist.txt
+      - OFL-GeistMono.txt
       - OFL-SourceSerif4.txt
       - OFL-JetBrainsMono.txt
       - OFL-FiraCode.txt

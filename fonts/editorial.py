@@ -33,6 +33,8 @@ LATIN_EXT = sorted(
         if c not in CJK_PUNCT
     )
 )
+# Full English Latin set INCLUDING proportional curly quotes, apostrophe, em-dash, ellipsis, middot
+LATIN_EN_FULL = sorted(set([*LATIN_EXT, *CJK_PUNCT]))
 
 SPLIT_1 = 0x5E00
 SPLIT_2 = 0x7100
@@ -75,6 +77,8 @@ def cut(raw_ttf: bytes, codepoints: list[int], out_name: str) -> None:
 
 def main(src_dir: str) -> None:
     d = Path(src_dir)
+    cut(limit_bytes(d / "GeistVariable.ttf", {"wght": (400, 600)}), LATIN_EN_FULL, "geist-sans-en.woff2")
+    cut(limit_bytes(d / "GeistMonoVariable.ttf", {"wght": (400, 600)}), LATIN_EN_FULL, "geist-mono-en.woff2")
     cut(limit_bytes(d / "InterVariable.ttf", {"wght": (400, 600)}), LATIN_EXT, "inter-latin.woff2")
     cut(limit_bytes(d / "SourceSerif4Variable.ttf", {"wght": (400, 600)}), LATIN_EXT, "source-serif-4-latin.woff2")
     cut(limit_bytes(d / "JetBrainsMonoVariable.ttf", {"wght": (400, 600)}), LATIN_EXT, "jetbrains-mono-latin.woff2")
@@ -86,7 +90,8 @@ def main(src_dir: str) -> None:
     cut(serif_bytes, [c for c in han if SPLIT_2 <= c < SPLIT_3], "noto-serif-sc-han-3.woff2")
     cut(serif_bytes, [c for c in han if c >= SPLIT_3], "noto-serif-sc-han-4.woff2")
 
-    print("latin:", ranges(LATIN_EXT))
+    print("latin-en-full:", ranges(LATIN_EN_FULL))
+    print("latin-cjk-safe:", ranges(LATIN_EXT))
     print("serif-han-1:", ranges(PUNCT) + f", U+4E00-{SPLIT_1 - 1:04X}")
     print("serif-han-2:", f"U+{SPLIT_1:04X}-{SPLIT_2 - 1:04X}")
     print("serif-han-3:", f"U+{SPLIT_2:04X}-{SPLIT_3 - 1:04X}")

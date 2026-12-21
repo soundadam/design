@@ -109,10 +109,11 @@
 	--font-editorial: "Source Serif 4 Latin", "Noto Serif SC Han",
 		"Noto Serif CJK SC", "Songti SC", STSong, Georgia, serif;
 
-	/* 字重只有两档，下发的文件也对齐 400–600：500 落到 400、700 落到 600，
-	 * 中英文落到同一档。层级靠字号、宋黑对比与颜色，不靠再加一档字重。 */
+	/* 字重：常规 400、强调 600；英文页 (:lang(en)) 走 Geist 体系时标题可取 --weight-heading (500)。 */
 	--weight-regular: 400;
+	--weight-medium: 500;
 	--weight-strong: 600;
+	--weight-heading: var(--weight-strong);
 
 	/* 字号阶。辅助小字从 13px 起步，不再出现 12px 眯眼小字；正文 17.5px 兼顾
 	 * 中英混排呼吸感。一个页面上同时出现的字号不超过四级，别再往里加。 */
@@ -213,6 +214,19 @@
 	--tracking-wide: 0.04em;
 	--leading-display: 1.2;
 	--leading-tight: 1.25;
+}
+
+/* 英文页面（<html lang="en-US">）：走 Geist Sans + Geist Mono 纯无衬线工程志体系
+ * （对齐 claude.dev 的现代开发者技术志风格）。Geist Sans 内含完整比例西文撇号与引号，
+ * 不会掉进中文全角标点；标题字重收在 500（--weight-heading），干净松弛。 */
+:lang(en) {
+	--font-sans: "Geist Sans", system-ui, -apple-system, "Segoe UI",
+		"PingFang SC", "Noto Sans CJK SC", sans-serif;
+	--font-editorial: var(--font-sans);
+	--font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo,
+		Consolas, monospace;
+	--weight-heading: var(--weight-medium);
+	--text-base: 1.125rem;
 }
 
 /* 暗色。只覆盖颜色与阴影；名字必须是上面已经声明的 token。
