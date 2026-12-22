@@ -13,7 +13,7 @@ the website, the consoles and the apps; the logo keeps its own blue.
 | `web/header.css` | The top bar both sites share (see [Top bar](#top-bar)) |
 | `web/console.css` | Member-console components (see [Console](#console)) |
 | `web/app.css` | Desktop-app components, never loaded with `console.css` (see [Desktop app](#desktop-app)) |
-| `web/*.woff2`, `web/OFL-*.txt` | Fonts and their licences; cut by `make fonts-editorial` ([fonts/editorial.py](fonts/editorial.py)) and `make fonts` ([fonts/subset.py](fonts/subset.py)) |
+| `web/*.woff2`, `web/OFL-*.txt` | Fonts and their licences; cut by `make fonts-editorial` ([fonts/editorial.py](fonts/editorial.py)), `make fonts-serif` ([fonts/serif.py](fonts/serif.py); [serif-core.txt](fonts/serif-core.txt) lists the characters headings use) and `make fonts` ([fonts/subset.py](fonts/subset.py)) |
 | `web/waveform.svg`, `web/waveform-dark.svg` | Lockup for light and dark pages |
 | `web/mark*.svg`, `web/favicon.*`, `web/*.png` | Marks and icons ([brand/README.md](brand/README.md)) |
 | `web/nav-*.svg` | Sidebar icons, drawn as CSS masks in the current text colour |

@@ -1,6 +1,6 @@
 # The cluster form of this directory: ConfigMap `design` holding every
-# served file under its own name, except the six Han font files, which get a
-# ConfigMap each because a ConfigMap holds at most 1 MiB. Pods mount them
+# served file under its own name, except the Han font files, which are spread
+# over six more because a ConfigMap holds at most 1 MiB. Pods mount them
 # into one directory (a projected volume). A release pushes web/ as an OCI artifact
 # (.github/workflows/release.yml); Flux applies it into the namespace that
 # serves the files. Binary files land in binaryData.
@@ -55,15 +55,62 @@ configMapGenerator:
   - name: design-han-2
     files:
       - noto-sans-sc-han-2.woff2
+  # noto-serif-sc:begin written by fonts/serif.py
   - name: design-serif-1
     files:
-      - noto-serif-sc-han-1.woff2
+      - noto-serif-sc-han-01.woff2
+      - noto-serif-sc-han-02.woff2
+      - noto-serif-sc-han-03.woff2
+      - noto-serif-sc-han-04.woff2
+      - noto-serif-sc-han-05.woff2
+      - noto-serif-sc-han-06.woff2
+      - noto-serif-sc-han-07.woff2
+      - noto-serif-sc-han-08.woff2
+      - noto-serif-sc-han-09.woff2
+      - noto-serif-sc-han-10.woff2
+      - noto-serif-sc-han-11.woff2
   - name: design-serif-2
     files:
-      - noto-serif-sc-han-2.woff2
+      - noto-serif-sc-han-12.woff2
+      - noto-serif-sc-han-13.woff2
+      - noto-serif-sc-han-14.woff2
+      - noto-serif-sc-han-15.woff2
+      - noto-serif-sc-han-16.woff2
+      - noto-serif-sc-han-17.woff2
+      - noto-serif-sc-han-18.woff2
+      - noto-serif-sc-han-19.woff2
+      - noto-serif-sc-han-20.woff2
   - name: design-serif-3
     files:
-      - noto-serif-sc-han-3.woff2
+      - noto-serif-sc-han-21.woff2
+      - noto-serif-sc-han-22.woff2
+      - noto-serif-sc-han-23.woff2
+      - noto-serif-sc-han-24.woff2
+      - noto-serif-sc-han-25.woff2
+      - noto-serif-sc-han-26.woff2
+      - noto-serif-sc-han-27.woff2
+      - noto-serif-sc-han-28.woff2
+      - noto-serif-sc-han-29.woff2
   - name: design-serif-4
     files:
-      - noto-serif-sc-han-4.woff2
+      - noto-serif-sc-han-30.woff2
+      - noto-serif-sc-han-31.woff2
+      - noto-serif-sc-han-32.woff2
+      - noto-serif-sc-punct.woff2
+      - noto-serif-sc-core-01.woff2
+      - noto-serif-sc-core-02.woff2
+      - noto-serif-sc-core-03.woff2
+      - noto-serif-sc-core-04.woff2
+      - noto-serif-sc-core-05.woff2
+      - noto-serif-sc-core-06.woff2
+      - noto-serif-sc-core-07.woff2
+      - noto-serif-sc-core-08.woff2
+      - noto-serif-sc-core-09.woff2
+      - noto-serif-sc-core-10.woff2
+      - noto-serif-sc-core-11.woff2
+      - noto-serif-sc-core-12.woff2
+      - noto-serif-sc-core-13.woff2
+      - noto-serif-sc-core-14.woff2
+      - noto-serif-sc-core-15.woff2
+      - noto-serif-sc-core-16.woff2
+  # noto-serif-sc:end

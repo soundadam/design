@@ -1,4 +1,4 @@
-.PHONY: check test brand artifact fonts fonts-editorial
+.PHONY: check test brand artifact fonts fonts-editorial fonts-serif
 
 # The local gate; CI runs the same target.
 check: test artifact
@@ -22,7 +22,11 @@ brand:
 fonts:
 	uv run fonts/subset.py "$(SRC)"
 
-# Recuts web/{geist-sans,geist-mono}-en.woff2, web/{inter,source-serif-4,jetbrains-mono}-latin.woff2
-# and web/noto-serif-sc-han-{1..4}.woff2.
+# Recuts web/{geist-sans,geist-mono}-en.woff2, web/{inter,source-serif-4,jetbrains-mono}-latin.woff2.
 fonts-editorial:
 	uv run fonts/editorial.py "$(DIR)"
+
+# Recuts web/noto-serif-sc-{core,han}-*.woff2 from NotoSerifSC[wght].ttf (google/fonts,
+# ofl/notoserifsc) and rewrites their lists: make fonts-serif SRC=path/to/NotoSerifSC[wght].ttf.
+fonts-serif:
+	uv run fonts/serif.py "$(SRC)"
