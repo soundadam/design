@@ -1,0 +1,31 @@
+/* 机构钴蓝无绿调色板（palette-blue.css）：紧随 tokens.css 加载。
+ *
+ * 将语义强调色、链接悬停与下划线、热力格、平稳/就绪状态（--color-ok*）、顶栏按钮、
+ * 图表前序系列与代码字符串高亮全部重绑至 tokens.css 预声明的 --color-blue* 原语，
+ * 全链路零绿色色相，保留 --color-teal* 原名语义不被污染。
+ */
+
+:root,
+:root[data-theme],
+:root[data-palette="blue"],
+:root[data-theme][data-palette="blue"] {
+	--color-accent: var(--color-blue);
+	--color-accent-hover: var(--color-blue-hover);
+	--color-accent-soft: var(--color-blue-soft);
+	--color-accent-subtle: var(--color-blue-surface);
+	--color-on-accent: var(--color-on-blue);
+	--color-accent-marker: var(--color-accent);
+	--color-link: var(--color-contrast);
+	--color-link-hover: var(--color-accent-hover);
+	--color-link-rule: var(--color-accent);
+	--color-heat: var(--color-accent);
+	--color-ok: var(--color-blue);
+	--color-ok-surface: var(--color-blue-surface);
+	--color-panel-cta: var(--color-blue-panel-cta);
+	--color-panel-cta-hover: var(--color-blue-panel-cta-hover);
+	--color-panel-accent: var(--color-blue-panel-accent);
+	--color-series-1: var(--color-accent);
+	--color-series-2: var(--color-blue-series-2);
+	--color-series-3: var(--color-blue-soft);
+	--color-code-string: var(--color-blue);
+}

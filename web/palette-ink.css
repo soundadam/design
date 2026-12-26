@@ -1,0 +1,28 @@
+/* 极简纯墨调色板（palette-ink.css）：紧随 tokens.css 加载。
+ *
+ * 将语义强调色与常规就绪态全部收敛至纯墨色与淡暖灰底（--color-ink-accent*），
+ * 除 warn / severe / bad 风险告警外零彩色装饰，适用于学术报告、法务归档与黑白打印。
+ */
+
+:root,
+:root[data-theme],
+:root[data-palette="ink"],
+:root[data-theme][data-palette="ink"] {
+	--color-accent: var(--color-ink-accent);
+	--color-accent-hover: var(--color-ink-accent-hover);
+	--color-accent-soft: var(--color-ink-accent-soft);
+	--color-accent-subtle: var(--color-ink-accent-surface);
+	--color-on-accent: var(--color-on-ink-accent);
+	--color-accent-marker: var(--color-accent);
+	--color-link: var(--color-contrast);
+	--color-link-hover: var(--color-accent-hover);
+	--color-link-rule: var(--color-accent);
+	--color-heat: var(--color-accent);
+	--color-ok: var(--color-ink-accent);
+	--color-ok-surface: var(--color-ink-accent-surface);
+	--color-panel-cta: var(--color-ink-panel-cta);
+	--color-panel-cta-hover: var(--color-ink-panel-cta-hover);
+	--color-panel-accent: var(--color-ink-panel-accent);
+	--color-series-1: var(--color-accent);
+	--color-code-string: var(--color-contrast);
+}

@@ -1,0 +1,312 @@
+/* 高密度数据台账表格（ledger.css）：依赖 tokens.css 与 base.css 先加载。
+ *
+ * 融合财务报表与金融风险矩阵规范：零竖线细横线、独立滚区 Sticky 表头、Sticky 首列与
+ * 横向滚动条件阴影（--sticky-col-shadow）、<th aria-sort> > button 无障碍排序表头、
+ * .num 等宽右对齐、.cell-zero 占位色、四级软底热力格（.heat-cell）及原地展开详情行。
+ */
+
+:root[data-density="compact"],
+[data-density="compact"] {
+	--table-row-py: var(--row-py-compact);
+}
+
+.ledger-wrap {
+	position: relative;
+	overflow-x: auto;
+	scrollbar-width: thin;
+	scrollbar-color: var(--color-scrollbar) transparent;
+	background:
+		linear-gradient(to right, var(--color-surface) 30%, transparent) left / 24px 100% no-repeat local,
+		linear-gradient(to left, var(--color-surface) 30%, transparent) right / 24px 100% no-repeat local,
+		radial-gradient(farthest-side at 0 50%, var(--color-scroll-edge), transparent) left / 10px 100% no-repeat scroll,
+		radial-gradient(farthest-side at 100% 50%, var(--color-scroll-edge), transparent) right / 10px 100% no-repeat scroll;
+}
+
+.ledger-table {
+	inline-size: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-size: var(--text-sm);
+	font-variant-numeric: tabular-nums;
+}
+
+.ledger-table thead {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 4;
+}
+
+.ledger-table thead th {
+	background: var(--color-surface);
+	color: var(--color-muted);
+	font-size: var(--text-2xs);
+	font-weight: var(--weight-strong);
+	text-align: start;
+	padding: 8px 10px;
+	border-block-end: 1px solid var(--color-gray-400);
+	border-inline-end: 0;
+	white-space: nowrap;
+	user-select: none;
+}
+
+.ledger-table thead th.num,
+.ledger-table thead th.th-num {
+	text-align: end;
+}
+
+.ledger-table thead th.th-center {
+	text-align: center;
+}
+
+.ledger-table thead th:has(> .th-sort-btn) {
+	padding: 0;
+}
+
+/* 排序表头按钮 */
+.th-sort-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 4px;
+	inline-size: 100%;
+	min-block-size: 35px;
+	padding: 7px 10px;
+	border: 0;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	white-space: nowrap;
+	cursor: pointer;
+	transition:
+		color var(--transition-fast),
+		background var(--transition-fast);
+}
+
+.num > .th-sort-btn,
+.th-num > .th-sort-btn {
+	justify-content: flex-end;
+}
+
+.th-center > .th-sort-btn {
+	justify-content: center;
+}
+
+.th-sort-btn:hover {
+	color: var(--color-contrast);
+	background: var(--color-surface-muted);
+}
+
+.th-sort-btn:focus-visible {
+	outline: 2px solid var(--color-accent-marker);
+	outline-offset: -2px;
+}
+
+.th-sort-icon {
+	display: inline-block;
+	flex-shrink: 0;
+	inline-size: 10px;
+	block-size: 10px;
+	background-color: currentColor;
+	-webkit-mask: url("nav-chevron.svg") center / contain no-repeat;
+	mask: url("nav-chevron.svg") center / contain no-repeat;
+	opacity: 0;
+	transition:
+		transform var(--transition-fast),
+		opacity var(--transition-fast);
+}
+
+.th-sort-btn:hover .th-sort-icon {
+	opacity: 0.45;
+}
+
+th[aria-sort] .th-sort-btn {
+	color: var(--color-accent);
+}
+
+th[aria-sort] .th-sort-icon {
+	opacity: 0.95;
+	color: var(--color-accent);
+}
+
+th[aria-sort="ascending"] .th-sort-icon {
+	transform: rotate(180deg);
+}
+
+th[aria-sort="descending"] .th-sort-icon {
+	transform: rotate(0deg);
+}
+
+/* 台账数据行与 Sticky 首列 */
+.ledger-table tbody td,
+.ledger-table tbody th[scope="row"] {
+	padding: var(--table-row-py) 10px;
+	border-block-end: 1px solid var(--color-border);
+	border-inline-end: 0;
+	vertical-align: middle;
+	background: var(--color-surface);
+	transition:
+		background var(--transition-fast),
+		box-shadow var(--transition-fast);
+}
+
+.ledger-table tbody th[scope="row"] {
+	text-align: start;
+	font-weight: var(--weight-regular);
+	color: var(--color-contrast);
+}
+
+.ledger-table thead th.col-sticky {
+	position: sticky;
+	inset-inline-start: 0;
+	z-index: 5;
+}
+
+.ledger-table tbody .col-sticky {
+	position: sticky;
+	inset-inline-start: 0;
+	z-index: 2;
+}
+
+.ledger-wrap.is-scrolled-x .col-sticky {
+	box-shadow: var(--sticky-col-shadow);
+}
+
+.ledger-table tbody tr:hover > td,
+.ledger-table tbody tr:hover > th[scope="row"] {
+	background: var(--color-gray-050);
+}
+
+/* 选中行使用 .is-selected（不在普通 table tr 误挂 aria-selected） */
+.ledger-table tbody tr.is-selected > td,
+.ledger-table tbody tr.is-selected > th[scope="row"] {
+	background: var(--color-accent-subtle);
+}
+
+.ledger-table tbody tr.is-selected > :first-child {
+	box-shadow: inset 3px 0 0 var(--color-accent-marker);
+}
+
+.ledger-wrap.is-scrolled-x .ledger-table tbody tr.is-selected > .col-sticky {
+	box-shadow: inset 3px 0 0 var(--color-accent-marker), var(--sticky-col-shadow);
+}
+
+/* 数值列右对齐与零值占位 */
+.ledger-table td.num,
+.ledger-table th.num {
+	text-align: end;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.cell-zero,
+.ledger-table .zero {
+	color: var(--color-zero);
+	font-family: var(--font-mono);
+}
+
+/* 合计行：上细线下双线 */
+.ledger-table tfoot tr.total > * {
+	padding: var(--table-row-py) 10px;
+	font-weight: var(--weight-strong);
+	border-block-start: 1px solid var(--color-contrast);
+	border-block-end: 3px double var(--color-contrast);
+	background: var(--color-surface);
+}
+
+/* 软底色热力计数格（.heat-cell） */
+.heat-cell {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-inline-size: 22px;
+	block-size: 21px;
+	padding-inline: 5px;
+	border-radius: var(--radius-sm);
+	font-family: var(--font-mono);
+	font-variant-numeric: tabular-nums;
+	font-size: var(--text-2xs);
+	line-height: 1;
+}
+
+.heat-empty {
+	color: var(--color-zero);
+}
+
+.heat-muted {
+	background: var(--color-surface-muted);
+	color: var(--color-muted);
+}
+
+.heat-ok {
+	background: var(--color-ok-surface);
+	color: var(--color-ok);
+	font-weight: var(--weight-strong);
+}
+
+.heat-warn {
+	background: var(--color-warn-surface);
+	color: var(--color-warn);
+	font-weight: var(--weight-strong);
+}
+
+.heat-severe {
+	background: var(--color-severe-surface);
+	color: var(--color-severe);
+	font-weight: var(--weight-strong);
+}
+
+.heat-bad {
+	background: var(--color-bad-surface);
+	color: var(--color-bad);
+	font-weight: var(--weight-strong);
+}
+
+/* 原地展开详情行（tr.ledger-detail-row > td[colspan]） */
+.ledger-detail-row[hidden] {
+	display: none;
+}
+
+.ledger-table tbody tr.ledger-detail-row > td {
+	padding: 14px 18px;
+	background: var(--color-canvas);
+	border-block-end: 1px solid var(--color-border);
+}
+
+.ledger-table tbody tr.ledger-detail-row:hover > td {
+	background: var(--color-canvas);
+}
+
+/* 平行字段表（.kv-grid） */
+.kv-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px 16px;
+	padding-block-start: 12px;
+	border-block-start: 1px solid var(--color-border);
+}
+
+.kv-item {
+	border-inline-start: 2px solid var(--color-border);
+	padding-inline-start: 10px;
+	min-inline-size: 0;
+}
+
+.kv-label {
+	font-size: var(--text-2xs);
+	color: var(--color-muted);
+}
+
+.kv-value {
+	margin-block-start: 2px;
+	font-size: var(--text-xs);
+	font-weight: var(--weight-strong);
+	color: var(--color-contrast);
+	line-height: 1.45;
+}
+
+@media (forced-colors: active) {
+	.ledger-table tbody tr.is-selected > th[scope="row"],
+	.ledger-table tbody tr.is-selected > td {
+		outline: 2px solid Highlight;
+	}
+}

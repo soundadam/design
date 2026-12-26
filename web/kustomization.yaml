@@ -14,10 +14,26 @@ configMapGenerator:
   - name: design
     files:
       - tokens.css
+      - tokens.json
+      - base.css
+      - palette-blue.css
+      - palette-clay.css
+      - palette-ink.css
       - fonts.css
+      - fonts-sans.css
       - header.css
       - console.css
       - app.css
+      - shell-rail.css
+      - shell-report.css
+      - controls.css
+      - ledger.css
+      - overlays.css
+      - prose.css
+      - ime.js
+      - select.js
+      - resizer.js
+      - theme-init.js
       - inter-latin.woff2
       - geist-sans-en.woff2
       - geist-mono-en.woff2

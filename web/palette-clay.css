@@ -1,0 +1,25 @@
+/* 人文暖陶土调色板（palette-clay.css）：紧随 tokens.css 加载。
+ *
+ * 将语义强调色、焦点环、链接下划线、热力格、顶栏按钮与首图表系列重绑至 --color-clay* 原语，
+ * 状态色（ok / warn / severe / bad）保持独立语义，适用于笔记、音频与人文桌面应用。
+ */
+
+:root,
+:root[data-theme],
+:root[data-palette="clay"],
+:root[data-theme][data-palette="clay"] {
+	--color-accent: var(--color-clay);
+	--color-accent-hover: var(--color-clay-hover);
+	--color-accent-soft: var(--color-clay-soft);
+	--color-accent-subtle: var(--color-clay-surface);
+	--color-on-accent: var(--color-on-clay);
+	--color-accent-marker: var(--color-accent);
+	--color-link: var(--color-contrast);
+	--color-link-hover: var(--color-accent-hover);
+	--color-link-rule: var(--color-accent);
+	--color-heat: var(--color-accent);
+	--color-panel-cta: var(--color-clay-panel-cta);
+	--color-panel-cta-hover: var(--color-clay-panel-cta-hover);
+	--color-panel-accent: var(--color-clay-panel-accent);
+	--color-series-1: var(--color-accent);
+}

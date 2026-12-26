@@ -1,0 +1,257 @@
+/* 单文件离线研报与打印友好壳层（shell-report.css）：依赖 tokens.css 与 base.css 先加载。
+ *
+ * 专供无后端离线 HTML 归档报告、尽调简报与评估快照：提供克制的纸墨版心抬头、单行快照元信息、
+ * 粘性轻筛选栏、KPI 指标格与分节骨架，并内置完备的一等公民 @media print 打印规则。
+ */
+
+.report-shell {
+	min-block-size: 100vh;
+	background: var(--color-canvas);
+	color: var(--color-contrast);
+}
+
+.report-container {
+	max-inline-size: var(--content-width);
+	inline-size: 100%;
+	margin-inline: auto;
+	padding: var(--space-40) var(--gutter) var(--space-60);
+}
+
+.report-header {
+	padding-block-end: var(--space-30);
+	border-block-end: 1px solid var(--color-contrast);
+	margin-block-end: var(--space-30);
+	display: flex;
+	align-items: flex-end;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--space-20) var(--space-30);
+}
+
+.report-eyebrow {
+	font-size: var(--text-2xs);
+	font-weight: var(--weight-strong);
+	color: var(--color-accent);
+	margin: 0 0 var(--space-10);
+}
+
+.report-title {
+	margin: 0;
+	font-family: var(--font-editorial);
+	font-size: var(--text-h3);
+	font-weight: var(--weight-strong);
+	line-height: var(--leading-snug);
+	color: var(--color-contrast);
+}
+
+.report-meta {
+	margin: var(--space-10) 0 0;
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px 12px;
+	font-size: var(--text-2xs);
+	color: var(--color-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.report-toolbar {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 20;
+	margin-block-end: var(--space-30);
+	padding: var(--space-20) 0;
+	background: var(--color-canvas);
+	border-block-end: 1px solid var(--color-border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--space-10) var(--space-20);
+}
+
+.report-kpis {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+	gap: var(--space-20);
+	margin-block-end: var(--space-40);
+}
+
+.report-kpi {
+	padding: var(--space-20) var(--space-30);
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	min-inline-size: 0;
+}
+
+.report-kpi-label {
+	font-size: var(--text-2xs);
+	color: var(--color-muted);
+}
+
+.report-kpi-value {
+	margin-block-start: 4px;
+	font-size: var(--text-lg);
+	font-weight: var(--weight-strong);
+	line-height: var(--leading-snug);
+	font-variant-numeric: tabular-nums;
+	color: var(--color-contrast);
+}
+
+.report-kpi-sub {
+	margin-block-start: 4px;
+	font-size: var(--text-2xs);
+	color: var(--color-subtle);
+}
+
+.report-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-30);
+	margin-block-end: var(--space-40);
+}
+
+.report-section {
+	margin-block-end: var(--space-40);
+}
+
+.report-section-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--space-10) var(--space-20);
+	padding-block-end: var(--space-10);
+	border-block-end: 1px solid var(--color-border);
+	margin-block-end: var(--space-20);
+}
+
+.report-section-title {
+	margin: 0;
+	font-size: var(--text-md);
+	font-weight: var(--weight-strong);
+	color: var(--color-contrast);
+}
+
+.report-card {
+	padding: var(--space-20) var(--space-30);
+	background: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+}
+
+.report-footer {
+	margin-block-start: var(--space-50);
+	padding-block-start: var(--space-20);
+	border-block-start: 1px solid var(--color-border);
+	font-size: var(--text-2xs);
+	color: var(--color-subtle);
+	display: flex;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--space-10) var(--space-20);
+}
+
+@media (max-width: 900px) {
+	.report-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* --- 一等公民打印样式：隐藏交互栏、解除滚动与截断、强制白底墨字、禁止断行撕裂 --- */
+@media print {
+	:root,
+	:root[data-theme="dark"],
+	:root[data-theme="auto"] {
+		color-scheme: light;
+	}
+
+	body,
+	.report-shell,
+	.rail-main {
+		background: var(--color-paper) !important;
+		color: var(--color-contrast) !important;
+		min-block-size: 0 !important;
+		overflow: visible !important;
+	}
+
+	.report-container {
+		max-inline-size: none !important;
+		padding: 0 !important;
+	}
+
+	/* 隐藏筛选栏、导航轨、主题与导出按钮、拖拽分隔条及浮层 */
+	.report-toolbar,
+	.rail-sidebar,
+	.rail-topbar,
+	.rail-filterbar,
+	.rail-resizer,
+	.split-resizer,
+	.rail-backdrop,
+	.tooltip,
+	.toast,
+	.no-print,
+	[data-print="hide"] {
+		display: none !important;
+	}
+
+	/* 解除 sticky 表头、首列冻结与局部滚动裁切 */
+	.ledger-wrap,
+	.table-wrap,
+	.pane-scroll,
+	.ledger-table thead,
+	.ledger-table .col-sticky {
+		position: static !important;
+		overflow: visible !important;
+		max-block-size: none !important;
+		block-size: auto !important;
+		box-shadow: none !important;
+		background-image: none !important;
+	}
+
+	/* 解除多行或单行省略号截断，完整印出事实摘要 */
+	.line-clamp,
+	[data-print="unclamp"],
+	.ledger-table td,
+	.ledger-table th {
+		-webkit-line-clamp: unset !important;
+		white-space: normal !important;
+		overflow: visible !important;
+		text-overflow: clip !important;
+	}
+
+	/* 展开打印可见的折叠详情 */
+	details[data-print="open"] > *,
+	.print-expand {
+		display: block !important;
+	}
+
+	.report-card,
+	.report-kpi {
+		background: var(--color-paper) !important;
+		box-shadow: none !important;
+		break-inside: avoid;
+		page-break-inside: avoid;
+	}
+
+	thead {
+		display: table-header-group;
+	}
+
+	tr,
+	blockquote,
+	pre,
+	figure {
+		break-inside: avoid;
+		page-break-inside: avoid;
+	}
+
+	h1,
+	h2,
+	h3,
+	.report-section-head {
+		break-after: avoid;
+		page-break-after: avoid;
+	}
+}

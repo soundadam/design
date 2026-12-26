@@ -1,23 +1,48 @@
 # soundadam design
 
-The visual system every soundadam surface draws from: colour, type, spacing
-and shape tokens (light and dark), the fonts, the marks, and the component
-stylesheets for member consoles and desktop apps. Everything served lives flat in [`web/`](web/).
-The one accent is a teal from matplotlib's viridis (`--color-teal`), shared by
-the website, the consoles and the apps; the logo keeps its own blue.
+The visual system every soundadam surface draws from: a shared immutable core
+(warm paper-and-ink neutrals, typography floor, focus and IME contracts, light
+and dark themes) paired with four composable axes of choice (palette, shell,
+density/primitives, and font bundle) so editorial sites, dense institutional
+workbenches, offline reports, and native desktop apps share one foundation
+without dead CSS or selector overrides. Everything served lives flat in [`web/`](web/).
 
-| File | What it is |
-| --- | --- |
-| `web/tokens.css` | All tokens. Light on `:root`; dark applies on pages that opt in |
-| `web/fonts.css` | `@font-face` for Geist Sans + Geist Mono (`:lang(en)`), Inter + Noto Sans SC (`--font-sans`), Source Serif 4 + Noto Serif SC (`--font-editorial`), and JetBrains Mono (`--font-mono`), relative to itself |
-| `web/header.css` | The top bar both sites share (see [Top bar](#top-bar)) |
-| `web/console.css` | Member-console components (see [Console](#console)) |
-| `web/app.css` | Desktop-app components, never loaded with `console.css` (see [Desktop app](#desktop-app)) |
-| `web/*.woff2`, `web/OFL-*.txt` | Fonts and their licences; cut by `make fonts-editorial` ([fonts/editorial.py](fonts/editorial.py)), `make fonts-serif` ([fonts/serif.py](fonts/serif.py); [serif-core.txt](fonts/serif-core.txt) lists the characters headings use) and `make fonts` ([fonts/subset.py](fonts/subset.py)) |
-| `web/waveform.svg`, `web/waveform-dark.svg` | Lockup for light and dark pages |
-| `web/mark*.svg`, `web/favicon.*`, `web/*.png` | Marks and icons ([brand/README.md](brand/README.md)) |
-| `web/nav-*.svg` | Sidebar icons, drawn as CSS masks in the current text colour |
-| `web/version.txt` | The release's own version; consumers check the mount against it |
+| File | Layer / Axis | What it is |
+| --- | --- | --- |
+| `web/tokens.css` | Core | All tokens. Light on `:root`; dark applies on pages that opt in; semantic `--color-accent*` defaults to viridis teal (`--color-teal`) |
+| `web/tokens.json` | Core | Resolved hex dictionary (`light`, `dark`, `palettes`) for Python/Matplotlib/SVG figure scripts |
+| `web/base.css` | Core | Zero-bare-tag reset, bilingual CJK spacing, `>= 13px` floor, `.num`, `.mono`, `:focus-visible`, `.sr-only`, `forced-colors`, `prefers-reduced-motion` |
+| `web/ime.js`, `web/theme-init.js` | Core | CJK IME composition guards (`isComposing`, `onSafeKeydown`, `onComposedInput`) and synchronous flash-free `light`/`dark`/`auto` theme initializer |
+| `web/palette-{blue,clay,ink}.css` | Axis 1 · Palette | Optional accent/status rebindings (`blue` zero-green institutional cobalt, `clay` warm terracotta, `ink` monochrome print); omit for default viridis `teal` |
+| `web/header.css`, `web/console.css` | Axis 2 · Shell | Shared dark mega top bar ([Top bar](#top-bar)) and member-console components ([Console](#console)) |
+| `web/shell-rail.css`, `web/resizer.js` | Axis 2 · Shell | `100dvh` typographic left navigation rail, 48px sticky topbar, KPI `.ribbon`, and accessible resizable `.split-pane` |
+| `web/shell-report.css` | Axis 2 · Shell | Standalone offline HTML report shell with first-class `@media print` pagination and unclamping |
+| `web/app.css` | Axis 2 · Shell | Locked-viewport desktop-app shell (Tauri/Electron), never loaded with Web component sheets ([Desktop app](#desktop-app)) |
+| `web/controls.css`, `web/select.js` | Axis 3 · Primitives | Explicit-class `.btn`, `.input`, `.search-box`, `.segmented`, `.filter-pill`, `[data-density="compact"]`, and Top-Layer Popover `<select>` enhancer |
+| `web/ledger.css`, `web/overlays.css`, `web/prose.css` | Axis 3 · Primitives | Sticky borderless `.ledger-table` + `.heat-cell`; native `<dialog class="modal\|drawer">` + `--color-floating` `.tooltip`/`.toast`; `1320px` 3-column `.prose-layout` reader |
+| `web/fonts.css`, `web/fonts-sans.css` | Axis 4 · Fonts | `fonts.css` (editorial serif + sans + `:lang(en)` Geist); `fonts-sans.css` (pure sans + mono workbench manifest, zero serif slices) |
+| `web/*.woff2`, `web/OFL-*.txt` | Assets | Fonts and their licences; cut by `make fonts-editorial` ([fonts/editorial.py](fonts/editorial.py)), `make fonts-serif` ([fonts/serif.py](fonts/serif.py)) and `make fonts` ([fonts/subset.py](fonts/subset.py)) |
+| `web/waveform*.svg`, `web/mark*.svg`, `web/favicon.*`, `web/*.png`, `web/nav-*.svg` | Assets | Brand lockups, marks, favicons, and CSS-mask navigation icons ([brand/README.md](brand/README.md)) |
+| `web/version.txt` | Core | The release's own version; consumers check the mount against it |
+
+## Composing a surface
+
+Pick `tokens.css` + `base.css`, then load only the files along each axis your surface uses:
+
+```html
+<!-- Institutional workbench: sans-only fonts + cobalt zero-green palette + left rail + compact ledger -->
+<html lang="zh-CN" data-theme="dark" data-density="compact">
+<script src="/_design/8.1.0/theme-init.js"></script>
+<link rel="stylesheet" href="/_design/8.1.0/fonts-sans.css">
+<link rel="stylesheet" href="/_design/8.1.0/tokens.css">
+<link rel="stylesheet" href="/_design/8.1.0/palette-blue.css">
+<link rel="stylesheet" href="/_design/8.1.0/base.css">
+<link rel="stylesheet" href="/_design/8.1.0/shell-rail.css">
+<link rel="stylesheet" href="/_design/8.1.0/controls.css">
+<link rel="stylesheet" href="/_design/8.1.0/ledger.css">
+<link rel="stylesheet" href="/_design/8.1.0/overlays.css">
+<link rel="stylesheet" href="/_design/8.1.0/prose.css">
+```
 
 ## Consumers
 

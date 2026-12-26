@@ -6,7 +6,7 @@
   [[module.mounts]]
     source = "web"
     target = "assets/design"
-    files = ["*.css"]
+    files = ["*.css", "*.js", "tokens.json"]
   [[module.mounts]]
     source = "web"
     target = "static/fonts"

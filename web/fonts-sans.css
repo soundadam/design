@@ -1,0 +1,52 @@
+/* 纯无衬线工作台字体清单（fonts-sans.css）：供高密度数据终端与控制台替代 fonts.css 加载。
+ * 许可证：OFL-Inter.txt、OFL-JetBrainsMono.txt、OFL-NotoSansSC.txt。
+ *
+ * 仅声明 Inter Latin、JetBrains Mono Latin 与 Windows 兜底 Noto Sans SC Han 两个分片，
+ * 并将 --font-editorial 统一指向 --font-sans：零宋体切片挂载与下载开销，
+ * 同时让 macOS / Linux 优先命中本机完整字库（PingFang SC / Noto Sans CJK SC），避免生僻字跳变。
+ */
+
+@font-face {
+	font-family: "Inter Latin";
+	font-style: normal;
+	font-weight: 400 600;
+	font-display: swap;
+	src: url("inter-latin.woff2") format("woff2");
+	unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+2000-2013, U+2015-2017,
+		U+201A-201B, U+201E-2025, U+2027-206F, U+20AC, U+2122, U+2190, U+2192,
+		U+2197-2198, U+2212, U+2223, U+2248, U+2264-2265;
+}
+
+@font-face {
+	font-family: "JetBrains Mono Latin";
+	font-style: normal;
+	font-weight: 400 600;
+	font-display: swap;
+	src: url("jetbrains-mono-latin.woff2") format("woff2");
+	unicode-range: U+0020-007E, U+00A0-00B6, U+00B8-00FF, U+2000-2013, U+2015-2017,
+		U+201A-201B, U+201E-2025, U+2027-206F, U+20AC, U+2122, U+2190, U+2192,
+		U+2197-2198, U+2212, U+2223, U+2248, U+2264-2265;
+}
+
+@font-face {
+	font-family: "Noto Sans SC Han";
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url("noto-sans-sc-han-1.woff2") format("woff2");
+	unicode-range: U+00B7, U+2014, U+2018-2019, U+201C-201D, U+2026, U+3000-303F,
+		U+FF00-FFEF, U+4E00-6BFF;
+}
+
+@font-face {
+	font-family: "Noto Sans SC Han";
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url("noto-sans-sc-han-2.woff2") format("woff2");
+	unicode-range: U+6C00-9FFF;
+}
+
+:root {
+	--font-editorial: var(--font-sans);
+}

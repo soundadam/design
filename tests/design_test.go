@@ -1,9 +1,11 @@
 // Package tests checks web/ as its consumers read it: the variables the
-// stylesheets use, the colours each theme resolves to, and the file list
-// the cluster artifact carries.
+// stylesheets use, the colours each theme and palette resolve to, minimum
+// typography bounds, tokens.json parity, and the file list the cluster
+// artifact carries.
 package tests
 
 import (
+	"encoding/json"
 	"maps"
 	"math"
 	"os"
@@ -18,13 +20,15 @@ import (
 const web = "../web"
 
 var (
-	comment     = regexp.MustCompile(`(?s)/\*.*?\*/`)
-	declaration = regexp.MustCompile(`(?s)--([a-z0-9-]+)\s*:\s*(.*?);`)
-	varUse      = regexp.MustCompile(`var\(--([a-z0-9-]+)\)`)
-	colorLit    = regexp.MustCompile(`#[0-9a-fA-F]{3,8}\b|rgba?\(`)
-	cssURL      = regexp.MustCompile(`url\("([^"]+)"\)`)
-	hexColor    = regexp.MustCompile(`^#([0-9a-fA-F]{6})$`)
-	varOnly     = regexp.MustCompile(`^var\(--([a-z0-9-]+)\)$`)
+	comment      = regexp.MustCompile(`(?s)/\*.*?\*/`)
+	declaration  = regexp.MustCompile(`(?s)--([a-z0-9-]+)\s*:\s*(.*?);`)
+	varUse       = regexp.MustCompile(`var\(--([a-z0-9-]+)\)`)
+	colorLit     = regexp.MustCompile(`#[0-9a-fA-F]{3,8}\b|rgba?\(`)
+	cssURL       = regexp.MustCompile(`url\("([^"]+)"\)`)
+	hexColor     = regexp.MustCompile(`^#([0-9a-fA-F]{6})$`)
+	varOnly      = regexp.MustCompile(`^var\(--([a-z0-9-]+)\)$`)
+	fontSizeProp = regexp.MustCompile(`font-size\s*:\s*([^;{}]+);`)
+	lengthToken  = regexp.MustCompile(`([0-9]*\.?[0-9]+)\s*(px|rem|em)\b`)
 )
 
 func read(t *testing.T, name string) string {
@@ -34,6 +38,14 @@ func read(t *testing.T, name string) string {
 		t.Fatal(err)
 	}
 	return comment.ReplaceAllString(string(b), "")
+}
+
+func parseDecls(block string) map[string]string {
+	out := map[string]string{}
+	for _, m := range declaration.FindAllStringSubmatch(block, -1) {
+		out[m[1]] = strings.Join(strings.Fields(m[2]), " ")
+	}
+	return out
 }
 
 // themes returns the light declarations (the first :root block) and the
@@ -46,14 +58,7 @@ func themes(t *testing.T) (light, dark map[string]string) {
 	if split < 0 {
 		t.Fatal("tokens.css has no dark block")
 	}
-	parse := func(block string) map[string]string {
-		out := map[string]string{}
-		for _, m := range declaration.FindAllStringSubmatch(block, -1) {
-			out[m[1]] = strings.Join(strings.Fields(m[2]), " ")
-		}
-		return out
-	}
-	return parse(css[:split]), parse(css[split:])
+	return parseDecls(css[:split]), parseDecls(css[split:])
 }
 
 // A page that forces dark (data-theme="dark") gets the same values as one
@@ -65,14 +70,7 @@ func TestForcedDarkMatchesSystemDark(t *testing.T) {
 	if media < 0 || forced < media {
 		t.Fatal(`tokens.css needs the dark @media block, then :root[data-theme="dark"]`)
 	}
-	parse := func(block string) map[string]string {
-		out := map[string]string{}
-		for _, m := range declaration.FindAllStringSubmatch(block, -1) {
-			out[m[1]] = strings.Join(strings.Fields(m[2]), " ")
-		}
-		return out
-	}
-	system, always := parse(css[media:forced]), parse(css[forced:])
+	system, always := parseDecls(css[media:forced]), parseDecls(css[forced:])
 	if len(system) == 0 {
 		t.Fatal("the dark @media block declares nothing")
 	}
@@ -135,8 +133,7 @@ func TestColoursOnlyInTokens(t *testing.T) {
 	}
 }
 
-func resolve(t *testing.T, theme map[string]string, name string) (r, g, b float64) {
-	t.Helper()
+func resolveHex(theme map[string]string, name string) (string, bool) {
 	value := theme[name]
 	for range 8 {
 		m := varOnly.FindStringSubmatch(value)
@@ -147,9 +144,18 @@ func resolve(t *testing.T, theme map[string]string, name string) (r, g, b float6
 	}
 	m := hexColor.FindStringSubmatch(value)
 	if m == nil {
-		t.Fatalf("--%s resolves to %q, not a #rrggbb colour", name, value)
+		return value, false
 	}
-	n, _ := strconv.ParseUint(m[1], 16, 32)
+	return "#" + strings.ToLower(m[1]), true
+}
+
+func resolve(t *testing.T, theme map[string]string, name string) (r, g, b float64) {
+	t.Helper()
+	hx, ok := resolveHex(theme, name)
+	if !ok {
+		t.Fatalf("--%s resolves to %q, not a #rrggbb colour", name, hx)
+	}
+	n, _ := strconv.ParseUint(hx[1:], 16, 32)
 	return float64(n>>16) / 255, float64(n>>8&0xff) / 255, float64(n&0xff) / 255
 }
 
@@ -180,6 +186,14 @@ func TestTextContrast(t *testing.T) {
 		{"color-muted", "color-surface"},
 		{"color-muted", "color-surface-muted"},
 		{"color-muted", "color-canvas"},
+		// Tertiary weak text (--color-subtle) separated from chart gray-600.
+		{"color-subtle", "color-base"},
+		{"color-subtle", "color-canvas"},
+		{"color-subtle", "color-surface"},
+		{"color-subtle", "color-surface-muted"},
+		{"color-subtle", "color-sidebar"},
+		// Floating tooltip / toast surface in both themes.
+		{"color-floating-text", "color-floating"},
 		// The console sidebar and a link hovered in it.
 		{"color-contrast", "color-sidebar"},
 		{"color-muted", "color-sidebar"},
@@ -188,15 +202,19 @@ func TestTextContrast(t *testing.T) {
 		{"color-link", "color-surface"},
 		{"color-link", "color-accent-surface"},
 		{"color-contrast", "color-accent-surface"},
+		{"color-contrast", "color-accent-subtle"},
 		{"color-contrast", "color-segment-track"},
 		{"color-contrast", "color-segment-thumb"},
 		{"color-on-cta", "color-cta"},
 		{"color-on-cta", "color-cta-hover"},
+		{"color-on-accent", "color-accent"},
 		{"color-ok", "color-ok-surface"},
 		{"color-warn", "color-warn-surface"},
+		{"color-severe", "color-severe-surface"},
 		{"color-bad", "color-bad-surface"},
 		{"color-ok", "color-surface-muted"},
 		{"color-warn", "color-surface-muted"},
+		{"color-severe", "color-surface-muted"},
 		{"color-bad", "color-surface-muted"},
 		// A ledger row under the pointer; its header link turns link-coloured.
 		{"color-link", "color-surface-muted"},
@@ -206,9 +224,11 @@ func TestTextContrast(t *testing.T) {
 		{"color-link-hover", "color-surface"},
 		{"color-link-hover", "color-surface-muted"},
 		{"color-link-hover", "color-accent-surface"},
+		{"color-severe", "color-surface"},
 		{"color-bad", "color-surface"},
 		// Sections sit on the page background, so their text does too.
 		{"color-link", "color-canvas"},
+		{"color-severe", "color-canvas"},
 		{"color-bad", "color-canvas"},
 		{"color-warn", "color-canvas"},
 		// The desktop-app layer (app.css): the open row's time, a ticked row,
@@ -229,6 +249,16 @@ func TestTextContrast(t *testing.T) {
 		{"color-on-panel-cta", "color-panel-cta-hover"},
 	}
 	checkPairs(t, pairs, 4.5)
+
+	// In dark mode, floating tooltips/toasts must sit on an elevated layer
+	// lighter than base and card surface, never sinking darker than cards.
+	light, dark := themes(t)
+	mergedDark := overlay(light, dark)
+	floatLum := luminance(resolve(t, mergedDark, "color-floating"))
+	surfLum := luminance(resolve(t, mergedDark, "color-surface"))
+	if floatLum <= surfLum {
+		t.Errorf("dark --color-floating luminance (%.4f) must exceed --color-surface (%.4f)", floatLum, surfLum)
+	}
 }
 
 // Marks that carry meaning without text, held to WCAG 1.4.11 (3:1) in both
@@ -255,11 +285,11 @@ func TestMarkContrast(t *testing.T) {
 	checkPairs(t, pairs, 3)
 }
 
-// Teal is the one accent: the tokens that mark a place, rule a link, or
-// colour the first series follow --color-teal in both themes, so a dark
-// value is written once.
+// Default teal is the built-in accent when no palette-*.css is loaded: the
+// semantic accent and its followers resolve to --color-teal in both themes,
+// and followers are not duplicated in the dark block.
 func TestOneAccent(t *testing.T) {
-	followers := []string{"color-accent-marker", "color-link-rule", "color-heat", "color-series-1"}
+	followers := []string{"color-accent", "color-accent-marker", "color-link-rule", "color-heat", "color-series-1"}
 	light, dark := themes(t)
 	for _, theme := range []map[string]string{light, overlay(light, dark)} {
 		r, g, b := resolve(t, theme, "color-teal")
@@ -272,6 +302,273 @@ func TestOneAccent(t *testing.T) {
 	for _, name := range followers {
 		if _, ok := dark[name]; ok {
 			t.Errorf("the dark block sets --%s; it follows --color-teal", name)
+		}
+	}
+}
+
+func rgbToHSL(r, g, b float64) (hDeg, s, l float64) {
+	maxC := math.Max(r, math.Max(g, b))
+	minC := math.Min(r, math.Min(g, b))
+	l = (maxC + minC) / 2
+	if maxC == minC {
+		return 0, 0, l
+	}
+	d := maxC - minC
+	if l > 0.5 {
+		s = d / (2 - maxC - minC)
+	} else {
+		s = d / (maxC + minC)
+	}
+	var h float64
+	switch maxC {
+	case r:
+		h = (g - b) / d
+		if g < b {
+			h += 6
+		}
+	case g:
+		h = (b-r)/d + 2
+	default:
+		h = (r-g)/d + 4
+	}
+	return h * 60, s, l
+}
+
+// TestPalettes verifies palette-blue.css, palette-clay.css, and palette-ink.css
+// overlaid on tokens.css in both light and dark themes: accent coherence,
+// WCAG AA contrast, and strict zero-green hue across semantic tokens in palette-blue.
+func TestPalettes(t *testing.T) {
+	lightBase, darkOverrides := themes(t)
+	darkBase := overlay(lightBase, darkOverrides)
+
+	followers := []string{"color-accent-marker", "color-link-rule", "color-heat", "color-series-1"}
+	textPairs := [][2]string{
+		{"color-accent", "color-base"},
+		{"color-accent", "color-canvas"},
+		{"color-accent", "color-surface"},
+		{"color-accent", "color-surface-muted"},
+		{"color-accent", "color-sidebar"},
+		{"color-accent", "color-sidebar-hover"},
+		{"color-accent", "color-accent-subtle"},
+		{"color-contrast", "color-accent-subtle"},
+		{"color-on-accent", "color-accent"},
+		{"color-accent-hover", "color-canvas"},
+		{"color-accent-hover", "color-surface"},
+		{"color-accent-hover", "color-surface-muted"},
+		{"color-link", "color-canvas"},
+		{"color-link", "color-surface"},
+		{"color-link", "color-surface-muted"},
+		{"color-link-hover", "color-canvas"},
+		{"color-link-hover", "color-surface"},
+		{"color-link-hover", "color-surface-muted"},
+		{"color-ok", "color-ok-surface"},
+		{"color-ok", "color-surface"},
+		{"color-ok", "color-surface-muted"},
+		{"color-warn", "color-warn-surface"},
+		{"color-severe", "color-severe-surface"},
+		{"color-bad", "color-bad-surface"},
+		{"color-floating-text", "color-floating"},
+		{"color-panel-accent", "color-panel"},
+		{"color-panel-accent", "color-panel-raised"},
+	}
+	markPairs := [][2]string{
+		{"color-accent-marker", "color-canvas"},
+		{"color-accent-marker", "color-surface"},
+		{"color-accent-marker", "color-surface-muted"},
+		{"color-accent-marker", "color-sidebar"},
+		{"color-accent-marker", "color-sidebar-hover"},
+		{"color-accent-marker", "color-segment-track"},
+		{"color-link-rule", "color-canvas"},
+		{"color-link-rule", "color-surface"},
+		{"color-on-panel-cta", "color-panel-cta"},
+		{"color-on-panel-cta", "color-panel-cta-hover"},
+	}
+
+	for _, palFile := range []string{"palette-blue.css", "palette-clay.css", "palette-ink.css"} {
+		palDecls := parseDecls(read(t, palFile))
+		if len(palDecls) == 0 {
+			t.Fatalf("%s declares no custom properties", palFile)
+		}
+		for _, mode := range []struct {
+			name  string
+			theme map[string]string
+		}{
+			{"light", overlay(lightBase, palDecls)},
+			{"dark", overlay(darkBase, palDecls)},
+		} {
+			ar, ag, ab := resolve(t, mode.theme, "color-accent")
+			for _, f := range followers {
+				if r, g, b := resolve(t, mode.theme, f); r != ar || g != ag || b != ab {
+					t.Errorf("%s (%s): --%s does not resolve to --color-accent", palFile, mode.name, f)
+				}
+			}
+			for _, p := range textPairs {
+				if c := contrast(t, mode.theme, p[0], p[1]); c < 4.5 {
+					t.Errorf("%s (%s): --%s on --%s is %.2f:1, below 4.5:1", palFile, mode.name, p[0], p[1], c)
+				}
+			}
+			for _, p := range markPairs {
+				if c := contrast(t, mode.theme, p[0], p[1]); c < 3.0 {
+					t.Errorf("%s (%s): --%s on --%s is %.2f:1, below 3.0:1", palFile, mode.name, p[0], p[1], c)
+				}
+			}
+			if palFile == "palette-blue.css" {
+				for name := range mode.theme {
+					if !strings.HasPrefix(name, "color-") ||
+						strings.HasPrefix(name, "color-teal") ||
+						strings.HasPrefix(name, "color-clay") ||
+						strings.HasPrefix(name, "color-slot-") {
+						continue
+					}
+					hx, ok := resolveHex(mode.theme, name)
+					if !ok {
+						continue
+					}
+					r, g, b := resolve(t, mode.theme, name)
+					hue, sat, _ := rgbToHSL(r, g, b)
+					if sat > 0.12 && hue >= 75 && hue <= 185 {
+						t.Errorf("palette-blue.css (%s): semantic token --%s resolves to green/teal %s (hue %.1f°)", mode.name, name, hx, hue)
+					}
+				}
+			}
+		}
+	}
+}
+
+// TestMinFontSize enforces the >= 13px (0.8125rem) typography floor across
+// every stylesheet and --text-* token in web/.
+func TestMinFontSize(t *testing.T) {
+	light, _ := themes(t)
+	for name, val := range light {
+		if !strings.HasPrefix(name, "text-") {
+			continue
+		}
+		checkFontSizeExpr(t, "tokens.css --"+name, val)
+	}
+	for _, name := range stylesheets(t) {
+		css := read(t, name)
+		for _, m := range fontSizeProp.FindAllStringSubmatch(css, -1) {
+			checkFontSizeExpr(t, name, strings.TrimSpace(m[1]))
+		}
+	}
+}
+
+func checkFontSizeExpr(t *testing.T, where, expr string) {
+	t.Helper()
+	// clamp(min, preferred, max): check the min and max bounds, not the "+ 0.9vw" slope term.
+	if strings.HasPrefix(expr, "clamp(") && strings.HasSuffix(expr, ")") {
+		parts := strings.Split(expr[6:len(expr)-1], ",")
+		if len(parts) == 3 {
+			checkFontSizeExpr(t, where, strings.TrimSpace(parts[0]))
+			checkFontSizeExpr(t, where, strings.TrimSpace(parts[2]))
+			return
+		}
+	}
+	// max(var(--text-2xs), 0.94em) guarantees a >= 13px floor by construction.
+	if strings.HasPrefix(expr, "max(") && strings.Contains(expr, "var(--text-2xs)") {
+		return
+	}
+	for _, lm := range lengthToken.FindAllStringSubmatch(expr, -1) {
+		v, err := strconv.ParseFloat(lm[1], 64)
+		if err != nil {
+			continue
+		}
+		switch lm[2] {
+		case "px":
+			if v < 13 {
+				t.Errorf("%s sets font-size %q (%.2fpx < 13px floor)", where, expr, v)
+			}
+		case "rem":
+			if v < 0.8125 {
+				t.Errorf("%s sets font-size %q (%.4frem < 0.8125rem floor)", where, expr, v)
+			}
+		case "em":
+			if v < 1 {
+				t.Errorf("%s sets relative font-size %q (< 1em without max(var(--text-2xs), …) floor)", where, expr)
+			}
+		}
+	}
+}
+
+// TestTokensJSON keeps web/tokens.json in lockstep with web/tokens.css,
+// web/palette-*.css, and web/version.txt.
+func TestTokensJSON(t *testing.T) {
+	b, err := os.ReadFile(filepath.Join(web, "tokens.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Version  string                                  `json:"version"`
+		Light    map[string]string                       `json:"light"`
+		Dark     map[string]string                       `json:"dark"`
+		Palettes map[string]map[string]map[string]string `json:"palettes"`
+	}
+	if err := json.Unmarshal(b, &doc); err != nil {
+		t.Fatalf("invalid tokens.json: %v", err)
+	}
+
+	verBytes, err := os.ReadFile(filepath.Join(web, "version.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if wantVer := strings.TrimSpace(string(verBytes)); doc.Version != wantVer {
+		t.Errorf("tokens.json version is %q, want %q", doc.Version, wantVer)
+	}
+
+	light, dark := themes(t)
+	mergedDark := overlay(light, dark)
+
+	for _, mode := range []struct {
+		name string
+		css  map[string]string
+		got  map[string]string
+	}{
+		{"light", light, doc.Light},
+		{"dark", mergedDark, doc.Dark},
+	} {
+		for k := range mode.css {
+			if want, ok := resolveHex(mode.css, k); ok {
+				if mode.got[k] != want {
+					t.Errorf("tokens.json %s[%q] = %q, want %q", mode.name, k, mode.got[k], want)
+				}
+			}
+		}
+		for k, got := range mode.got {
+			if want, ok := resolveHex(mode.css, k); !ok || got != want {
+				t.Errorf("tokens.json %s has extra or mismatched %q = %q (css %q)", mode.name, k, got, want)
+			}
+		}
+	}
+
+	paletteOverlays := map[string]map[string]string{
+		"teal": {},
+		"blue": parseDecls(read(t, "palette-blue.css")),
+		"clay": parseDecls(read(t, "palette-clay.css")),
+		"ink":  parseDecls(read(t, "palette-ink.css")),
+	}
+	for palName, over := range paletteOverlays {
+		palModes, ok := doc.Palettes[palName]
+		if !ok {
+			t.Errorf("tokens.json missing palette %q", palName)
+			continue
+		}
+		for _, mode := range []struct {
+			name string
+			base map[string]string
+		}{
+			{"light", overlay(light, over)},
+			{"dark", overlay(mergedDark, over)},
+		} {
+			gotMap := palModes[mode.name]
+			if len(gotMap) == 0 {
+				t.Errorf("tokens.json palettes.%s.%s is empty", palName, mode.name)
+				continue
+			}
+			for k, got := range gotMap {
+				if want, ok := resolveHex(mode.base, k); !ok || got != want {
+					t.Errorf("tokens.json palettes.%s.%s[%q] = %q, want %q", palName, mode.name, k, got, want)
+				}
+			}
 		}
 	}
 }

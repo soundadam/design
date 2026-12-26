@@ -6,16 +6,17 @@
  * 一个页面在暗色下没过视觉检查，就不该被系统设置翻成暗色。
  *
  * 视觉语言取自 Dayscope：暖调、几乎无彩的灰，墨色做主按钮和正文链接，层级
- * 靠明度（墨、中灰、淡）而不靠色相。唯一的强调色是青，网站、控制台、应用
- * 共用，只用在少数几处：当前位置的标记、焦点环、链接下划线、活跃度、第一个
- * 图表系列和顶栏的 Console 按钮。logo 保持自己的蓝色渐变，两者互不跟随。
+ * 靠明度（墨、中灰、淡）而不靠色相。默认强调色是青（--color-teal），通过
+ * --color-accent* 语义间接层暴露给组件；需要不同主色范式的页面在 tokens.css
+ * 之后叠加载入 palette-blue.css / palette-clay.css / palette-ink.css 即可重绑，
+ * 无需篡改 --color-teal* 原语。logo 保持自己的蓝色渐变，两者互不跟随。
  * 改这里的值等于改所有使用方的视觉，见 .claude/rules/tokens.md。
  */
 
 :root {
 	color-scheme: light;
 
-	/* --- 青：唯一的强调色，见文件头 ---
+	/* --- 青：默认强调色原语，见文件头 ---
 	 * 取自 matplotlib 的 viridis：应用里的频谱、热图用 viridis，强调色和图同一
 	 * 色系，挨着图里的深紫也分得开。亮色取 600，暗色取 400（偏绿一些）。
 	 * 顶栏在两种主题下都是深色，它上面的青取固定的一档，暗色块不改这几档。 */
@@ -27,20 +28,56 @@
 	--color-teal-surface: #e2eef0; /* 多选里勾上的几行 */
 	--color-on-teal: #ffffff;
 
-	/* --- 语义色 --- */
+	/* --- 多范式色板原语（供 palette-blue / palette-clay / palette-ink 按需重绑） --- */
+	/* 机构钴蓝阶（零绿色色相，暗色下 panel-cta 自适应提亮） */
+	--color-blue: #1d5bbf;
+	--color-blue-hover: #1849a9;
+	--color-blue-soft: #3b82f6;
+	--color-blue-surface: #e8effc;
+	--color-on-blue: #ffffff;
+	--color-blue-panel-cta: #1d5bbf;
+	--color-blue-panel-cta-hover: #1849a9;
+	--color-blue-panel-accent: #60a5fa;
+	--color-blue-series-2: #2563eb;
+
+	/* 人文暖陶土阶 */
+	--color-clay: #a84724;
+	--color-clay-hover: #8a3719;
+	--color-clay-soft: #d96b43;
+	--color-clay-surface: #fceee8;
+	--color-on-clay: #ffffff;
+	--color-clay-panel-cta: #a84724;
+	--color-clay-panel-cta-hover: #8a3719;
+	--color-clay-panel-accent: #f09470;
+
+	/* 极简纯墨阶（跟随对比墨色与淡灰底） */
+	--color-ink-accent: var(--color-contrast);
+	--color-ink-accent-hover: var(--color-cta-hover);
+	--color-ink-accent-soft: var(--color-muted);
+	--color-ink-accent-surface: var(--color-surface-muted);
+	--color-on-ink-accent: var(--color-on-cta);
+	--color-ink-panel-cta: #6c6a62;
+	--color-ink-panel-cta-hover: #57554e;
+	--color-ink-panel-accent: var(--color-panel-text);
+
+	/* --- 语义色与强调色间接层 --- */
 	--color-base: #faf9f6; /* 纸色，略暖的白 */
 	--color-contrast: #1a1915; /* 墨色 */
 	--color-cta: var(--color-contrast); /* 主按钮是墨色，不是强调色 */
 	--color-cta-hover: #46443e;
 	--color-on-cta: var(--color-base);
-	--color-paper: #ffffff; /* 必须是浅底的内容（二维码），暗色下也不换 */
+	--color-paper: #ffffff; /* 必须是浅底的内容（二维码、打印纸面），暗色下也不换 */
+	--color-accent: var(--color-teal);
+	--color-accent-hover: var(--color-teal-700);
+	--color-accent-soft: var(--color-teal-400); /* 浅一档的强调色：没指定系列的柱和占比条 */
+	--color-accent-subtle: var(--color-teal-surface); /* 选中行或激活胶囊的淡强调底 */
+	--color-on-accent: var(--color-on-teal);
 	--color-link: var(--color-contrast); /* 链接是墨色，靠强调色的下划线认出来 */
-	--color-link-hover: var(--color-teal-700);
+	--color-link-hover: var(--color-accent-hover);
 	--color-accent-surface: var(--color-gray-100); /* 次要控件 hover、提示条：淡底，不着色 */
 	--color-accent-border: var(--color-gray-400);
-	--color-accent-soft: var(--color-teal-300); /* 浅一档的青：没指定系列的柱和占比条 */
-	--color-accent-marker: var(--color-teal); /* 当前位置、焦点环、选中的边 */
-	/* 顶栏（深色）上的 Console 按钮，两种主题下是同一个青。 */
+	--color-accent-marker: var(--color-accent); /* 当前位置、焦点环、选中的边 */
+	/* 顶栏（深色）上的 Console 按钮，默认两种主题下是同一个青。 */
 	--color-panel-cta: var(--color-teal-600);
 	--color-panel-cta-hover: var(--color-teal-700);
 	--color-on-panel-cta: #ffffff;
@@ -51,29 +88,37 @@
 	--color-gray-300: #e8e6df; /* 细线 */
 	--color-gray-400: #d6d4cc; /* 较重的线、输入框 hover */
 	--color-gray-500: #66645d; /* 次要文字 */
-	--color-gray-600: #8e8c84; /* 中灰：图表里不强调的柱 */
+	--color-gray-600: #8e8c84; /* 图形灰：图表里不强调的柱（不可用于正文/辅助文字） */
 	--color-gray-700: #46443e;
 
-	/* --- 界面层次：控制台这类「页面底 + 卡片」的布局用这组 --- */
+	/* --- 界面层次：控制台与工作台「页面底 + 浮起层 + 浮层」布局用这组 --- */
 	--color-canvas: var(--color-base); /* 页面底；控制台的分节直接铺在这上面 */
 	--color-surface: #ffffff; /* 浮起的一层：侧栏里的当前页、输入框、窄屏菜单 */
 	--color-surface-muted: var(--color-gray-100); /* 卡片里的数据块、代码、输入框 */
 	--color-border: var(--color-gray-300);
-	--color-muted: var(--color-gray-500); /* 次要文字 */
-	--color-sidebar: var(--color-gray-100); /* 控制台侧栏：比页面底深一档，贴着窗口左边 */
+	--color-muted: var(--color-gray-500); /* 二级次要文字 */
+	--color-subtle: #6a6860; /* 三级弱文字（满足 WCAG AA >= 4.5:1，与图表灰分轨） */
+	--color-zero: #8e8c84; /* 表格零值与空占位破折号 */
+	--color-sidebar: var(--color-gray-100); /* 侧栏：比页面底深一档，贴着窗口左边 */
 	--color-sidebar-hover: #e6e4dd;
-	--color-heat: var(--color-teal); /* 活跃度格子；深浅用不透明度分档 */
+	--color-heat: var(--color-accent); /* 活跃度格子；深浅用不透明度分档 */
+	--color-floating: #1a1915; /* 悬浮提示框与轻提示底色（暗色下取提亮层） */
+	--color-floating-text: #faf9f6;
+	--color-floating-border: #2c2a26;
+	--color-backdrop: rgba(26, 25, 21, 0.52); /* 模态框与抽屉遮罩 */
 
-	/* --- 状态色：文字色与它的浅底成对使用 --- */
+	/* --- 四级状态色：文字色与它的浅底成对使用 --- */
 	--color-ok: #13743a;
 	--color-ok-surface: #dcfce7;
 	--color-warn: #a14a07;
 	--color-warn-surface: #fef3c7;
+	--color-severe: #b54708;
+	--color-severe-surface: #ffedd5;
 	--color-bad: #b42318;
 	--color-bad-surface: #fee4e2;
 
 	/* --- 图表系列色：堆叠柱与图例，按顺序取用，最后一个留给「其他」 --- */
-	--color-series-1: var(--color-teal);
+	--color-series-1: var(--color-accent);
 	--color-series-2: #2f6fde;
 	--color-series-3: #0f9d8a;
 	--color-series-4: #e38a12;
@@ -158,12 +203,15 @@
 	--shadow-sm: 0 1px 2px rgba(26, 25, 21, 0.05);
 	--shadow-md: 0 6px 16px -6px rgba(26, 25, 21, 0.12);
 	--shadow-lg: 0 18px 40px -18px rgba(26, 25, 21, 0.28);
-	/* 分段控件：浅槽里一块浮起来的滑块（console.css 的 .segmented）。 */
+	/* 分段控件：浅槽里一块浮起来的滑块（console.css / controls.css 的 .segmented）。 */
 	--color-segment-track: var(--color-gray-100);
 	--color-segment-thumb: var(--color-surface);
 	--shadow-thumb: 0 3px 8px rgba(26, 25, 21, 0.12), 0 3px 1px rgba(26, 25, 21, 0.04);
 	--color-scroll-edge: rgba(26, 25, 21, 0.16); /* 表格还能横向滚动的那一侧 */
-	/* 浮在窗口上的菜单（app.css 的 .menu）。纯黑的影，暗色下照样看得出，不另设暗色值。 */
+	--sticky-col-shadow: 6px 0 12px -4px rgba(26, 25, 21, 0.08); /* 冻结首列右侧阴影 */
+	--color-scrollbar: rgba(26, 25, 21, 0.18);
+	--color-scrollbar-hover: rgba(26, 25, 21, 0.32);
+	/* 浮在窗口上的菜单（app.css 的 .menu 与浮层）。纯黑的影，暗色下照样看得出。 */
 	--shadow-pop: 0 12px 32px -12px rgba(0, 0, 0, 0.25);
 
 	/* --- 动效。reduced-motion 下由使用方统一关掉 --- */
@@ -172,8 +220,17 @@
 	--motion-rise: 0.32s cubic-bezier(0.2, 0.7, 0.3, 1); /* 内容进场：淡入并上移一点 */
 	--motion-stagger: 45ms; /* 同一页里相邻两块进场的间隔 */
 
-	/* --- 页头与控件 --- */
+	/* --- 页头、控件与两档密度几何 --- */
 	--control-height: 44px;
+	--control-h: 40px;
+	--control-h-sm: 32px;
+	--control-h-compact: 32px;
+	--control-h-compact-sm: 28px;
+	--row-py: 11px;
+	--row-py-compact: 8px;
+	--ctrl-h: var(--control-h);
+	--ctrl-h-sm: var(--control-h-sm);
+	--table-row-py: var(--row-py);
 	--header-cta-height: 34px;
 	/* 分段控件的段数与选中的序号（从 0 起），由 .segmented 按自己的子元素改写。 */
 	--segment-count: 2;
@@ -193,7 +250,7 @@
 	--color-panel-text: #faf9f5;
 	--color-panel-muted: #b5b3aa;
 	--color-panel-accent: var(--color-teal-300);
-	--color-link-rule: var(--color-teal); /* 链接的下划线 */
+	--color-link-rule: var(--color-accent); /* 链接的下划线 */
 	--color-surface-project: #f3f1ec;
 
 	/* --- 布局 --- */
@@ -203,6 +260,11 @@
 	--console-width: 44rem; /* 控制台单栏 */
 	--console-wide-width: 76rem; /* 仪表盘一类的宽页 */
 	--console-sidebar-width: 13rem; /* 控制台侧边栏 */
+	--rail-width: 240px; /* shell-rail 左侧排版边栏宽度 */
+	--rail-topbar-height: 48px; /* shell-rail 右侧轻顶栏高度 */
+	--rail-ribbon-height: 36px; /* shell-rail 指标丝带高度 */
+	--split-inspector-width: 440px; /* shell-rail 双栏右侧详情宽度 */
+	--prose-layout-width: 1320px; /* prose 三栏阅读器外框最大宽度 */
 	--measure: 43rem; /* 一行的字数上限：正文字号下约 66ch，中文约 38 字 */
 }
 
@@ -232,8 +294,8 @@
 
 /* 暗色。只覆盖颜色与阴影；名字必须是上面已经声明的 token。
  * 和亮色同一套暖灰：页面底最深，浮起的一层（当前页、输入框）亮一档，淡底
- * （侧栏、数据块）再亮一档。墨色按钮翻成浅色，按钮上的字跟着页面底变深。
- * 指向 --color-teal 的语义色（焦点环、下划线、活跃度……）跟着它换，不再重写。 */
+ * （侧栏、数据块）再亮一档，悬浮提示层（--color-floating）再提亮一档避免凹陷。
+ * 指向 --color-accent / --color-teal 的语义色（焦点环、下划线、活跃度……）跟着换，不再重写。 */
 @media (prefers-color-scheme: dark) {
 	:root[data-theme="auto"] {
 		color-scheme: dark;
@@ -241,7 +303,7 @@
 		--color-base: #1f1e1d;
 		--color-contrast: #ecebe6;
 		--color-cta-hover: #c9c7bf;
-		--color-link-hover: var(--color-teal-300);
+		--color-accent-hover: var(--color-teal-300);
 
 		--color-gray-050: #232221;
 		--color-gray-100: #2c2b29;
@@ -251,17 +313,41 @@
 		--color-gray-600: #77756e;
 		--color-gray-700: #c4c2b9;
 
+		--color-subtle: #949289;
+		--color-zero: #77756d;
+
 		--color-teal: var(--color-teal-400);
 		--color-teal-surface: #1f312b;
 		--color-on-teal: #1f1e1d;
 
+		--color-blue: #60a5fa;
+		--color-blue-hover: #93c5fd;
+		--color-blue-surface: #172554;
+		--color-on-blue: #0f172a;
+		--color-blue-panel-cta: #2563eb;
+		--color-blue-panel-cta-hover: #3b82f6;
+		--color-blue-series-2: #93c5fd;
+
+		--color-clay: #f09470;
+		--color-clay-hover: #f7b296;
+		--color-clay-surface: #361d14;
+		--color-on-clay: #1a120e;
+		--color-clay-panel-cta: #c85a32;
+		--color-clay-panel-cta-hover: #e0724a;
+
 		--color-surface: #262624;
 		--color-sidebar-hover: #363532;
+		--color-floating: #282724;
+		--color-floating-text: #ecebe6;
+		--color-floating-border: #3a3834;
+		--color-backdrop: rgba(0, 0, 0, 0.68);
 
 		--color-ok: #4ade80;
 		--color-ok-surface: #12301d;
 		--color-warn: #fbbf24;
 		--color-warn-surface: #36270a;
+		--color-severe: #fb923c;
+		--color-severe-surface: #361c0a;
 		--color-bad: #f87171;
 		--color-bad-surface: #3a1616;
 
@@ -282,6 +368,9 @@
 		--color-segment-thumb: #3a3936;
 		--shadow-thumb: 0 3px 8px rgba(0, 0, 0, 0.4);
 		--color-scroll-edge: rgba(0, 0, 0, 0.6);
+		--sticky-col-shadow: 8px 0 16px -4px rgba(0, 0, 0, 0.45);
+		--color-scrollbar: rgba(255, 255, 255, 0.18);
+		--color-scrollbar-hover: rgba(255, 255, 255, 0.32);
 	}
 }
 
@@ -294,7 +383,7 @@
 	--color-base: #1f1e1d;
 	--color-contrast: #ecebe6;
 	--color-cta-hover: #c9c7bf;
-	--color-link-hover: var(--color-teal-300);
+	--color-accent-hover: var(--color-teal-300);
 
 	--color-gray-050: #232221;
 	--color-gray-100: #2c2b29;
@@ -304,17 +393,41 @@
 	--color-gray-600: #77756e;
 	--color-gray-700: #c4c2b9;
 
+	--color-subtle: #949289;
+	--color-zero: #77756d;
+
 	--color-teal: var(--color-teal-400);
 	--color-teal-surface: #1f312b;
 	--color-on-teal: #1f1e1d;
 
+	--color-blue: #60a5fa;
+	--color-blue-hover: #93c5fd;
+	--color-blue-surface: #172554;
+	--color-on-blue: #0f172a;
+	--color-blue-panel-cta: #2563eb;
+	--color-blue-panel-cta-hover: #3b82f6;
+	--color-blue-series-2: #93c5fd;
+
+	--color-clay: #f09470;
+	--color-clay-hover: #f7b296;
+	--color-clay-surface: #361d14;
+	--color-on-clay: #1a120e;
+	--color-clay-panel-cta: #c85a32;
+	--color-clay-panel-cta-hover: #e0724a;
+
 	--color-surface: #262624;
 	--color-sidebar-hover: #363532;
+	--color-floating: #282724;
+	--color-floating-text: #ecebe6;
+	--color-floating-border: #3a3834;
+	--color-backdrop: rgba(0, 0, 0, 0.68);
 
 	--color-ok: #4ade80;
 	--color-ok-surface: #12301d;
 	--color-warn: #fbbf24;
 	--color-warn-surface: #36270a;
+	--color-severe: #fb923c;
+	--color-severe-surface: #361c0a;
 	--color-bad: #f87171;
 	--color-bad-surface: #3a1616;
 
@@ -335,4 +448,7 @@
 	--color-segment-thumb: #3a3936;
 	--shadow-thumb: 0 3px 8px rgba(0, 0, 0, 0.4);
 	--color-scroll-edge: rgba(0, 0, 0, 0.6);
+	--sticky-col-shadow: 8px 0 16px -4px rgba(0, 0, 0, 0.45);
+	--color-scrollbar: rgba(255, 255, 255, 0.18);
+	--color-scrollbar-hover: rgba(255, 255, 255, 0.32);
 }

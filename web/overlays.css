@@ -1,0 +1,200 @@
+/* 顶层模态框、右侧滑出抽屉与提亮悬浮提示层（overlays.css）：依赖 tokens.css 与 base.css 先加载。
+ *
+ * 模态框（dialog.modal）与右侧抽屉（dialog.drawer）均构建在原生 HTML <dialog> + showModal() 之上，
+ * 由浏览器 Top Layer 原生保障焦点锁定、背景 inert、Escape 关闭与焦点归还；
+ * 悬浮提示框（.tooltip / .toast）统一采用 --color-floating*，彻底杜绝暗色主题下比卡片更黑的凹陷感。
+ */
+
+/* --- 1. 原生 <dialog class="modal"> 居中模态框 --- */
+dialog.modal {
+	inline-size: min(620px, calc(100dvw - 24px));
+	max-block-size: 88dvh;
+	margin: auto;
+	padding: 0;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	background: var(--color-surface);
+	color: var(--color-contrast);
+	box-shadow: var(--shadow-lg);
+	overflow: hidden;
+}
+
+dialog.modal[open] {
+	display: flex;
+	flex-direction: column;
+}
+
+dialog.modal.modal-narrow {
+	inline-size: min(440px, calc(100dvw - 24px));
+}
+
+dialog.modal.modal-wide {
+	inline-size: min(820px, calc(100dvw - 24px));
+}
+
+dialog.modal::backdrop {
+	background: var(--color-backdrop);
+}
+
+.modal-header {
+	padding: 14px 20px;
+	border-block-end: 1px solid var(--color-border);
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	background: var(--color-surface);
+	flex-shrink: 0;
+}
+
+.modal-title {
+	margin: 0;
+	font-size: var(--text-md);
+	font-weight: var(--weight-strong);
+	color: var(--color-contrast);
+}
+
+.modal-body {
+	padding: 18px 20px;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--color-scrollbar) transparent;
+}
+
+.modal-footer {
+	padding: 12px 20px;
+	border-block-start: 1px solid var(--color-border);
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	background: var(--color-surface);
+	flex-shrink: 0;
+}
+
+/* --- 2. 原生 <dialog class="drawer"> 右侧全高滑出抽屉 --- */
+dialog.drawer {
+	inline-size: min(560px, 96dvw);
+	max-inline-size: none;
+	block-size: 100dvh;
+	max-block-size: 100dvh;
+	margin: 0 0 0 auto;
+	padding: 0;
+	border: 0;
+	border-inline-start: 1px solid var(--color-border);
+	border-radius: 0;
+	background: var(--color-canvas);
+	color: var(--color-contrast);
+	box-shadow: var(--shadow-lg);
+	overflow: hidden;
+}
+
+dialog.drawer[open],
+dialog.drawer.is-open {
+	display: flex;
+	flex-direction: column;
+}
+
+dialog.drawer.drawer-wide {
+	inline-size: min(720px, 96dvw);
+}
+
+dialog.drawer::backdrop {
+	background: var(--color-backdrop);
+}
+
+.drawer-header {
+	padding: 16px 20px;
+	border-block-end: 1px solid var(--color-border);
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	background: var(--color-canvas);
+	flex-shrink: 0;
+}
+
+.drawer-title {
+	margin: 0;
+	font-size: var(--text-md);
+	font-weight: var(--weight-strong);
+	color: var(--color-contrast);
+}
+
+.drawer-sub {
+	margin: 4px 0 0;
+	font-size: var(--text-xs);
+	color: var(--color-muted);
+	line-height: 1.55;
+}
+
+.drawer-body {
+	flex: 1;
+	padding: 18px 20px;
+	overflow-y: auto;
+	scrollbar-gutter: stable;
+	overscroll-behavior: contain;
+	scrollbar-width: thin;
+	scrollbar-color: var(--color-scrollbar) transparent;
+}
+
+.drawer-footer {
+	padding: 12px 20px;
+	border-block-start: 1px solid var(--color-border);
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	background: var(--color-canvas);
+	flex-shrink: 0;
+}
+
+/* --- 3. 悬浮提示框（.tooltip）与底部回执轻提示（.toast） --- */
+.tooltip {
+	position: fixed;
+	z-index: 80;
+	pointer-events: none;
+	min-inline-size: 140px;
+	max-inline-size: 320px;
+	padding: 8px 11px;
+	border: 1px solid var(--color-floating-border);
+	border-radius: var(--radius-md);
+	background: var(--color-floating);
+	color: var(--color-floating-text);
+	font-size: var(--text-2xs);
+	line-height: 1.5;
+	box-shadow: var(--shadow-pop);
+}
+
+.tooltip[hidden] {
+	display: none;
+}
+
+.toast {
+	position: fixed;
+	inset-block-end: 18px;
+	inset-inline-end: 18px;
+	z-index: 95;
+	max-inline-size: 420px;
+	padding: 9px 14px;
+	border: 1px solid var(--color-floating-border);
+	border-radius: var(--radius-md);
+	background: var(--color-floating);
+	color: var(--color-floating-text);
+	font-size: var(--text-xs);
+	line-height: 1.45;
+	box-shadow: var(--shadow-pop);
+	opacity: 0;
+	transform: translateY(6px);
+	pointer-events: none;
+	transition:
+		opacity var(--transition-fast),
+		transform var(--transition-fast);
+}
+
+.toast.is-visible,
+.toast.show {
+	opacity: 1;
+	transform: translateY(0);
+}
